@@ -116,7 +116,17 @@ th{background:#edf2f8}
 <form id="businessForm">
 <div class="grid">
 <div><label>Business Date</label><input type="date" id="bizDate" required></div>
-<div><label>Employee</label><select id="bizEmployee" required><option value="">Select Employee</option></select></div>
+<div>
+<label>Business Type</label>
+<select id="bizType">
+<option value="Employee">Employee Business</option>
+<option value="Direct">Direct Business</option>
+</select>
+</div>
+<div>
+<label>Employee</label>
+<select id="bizEmployee"><option value="">Select Employee</option></select>
+</div>
 <div><label>Product Category</label>
 <select id="bizProduct">
 <option>Life Insurance</option>
@@ -246,23 +256,32 @@ e.target.reset();refresh();
 alert('Employee saved successfully');
 });
 document.getElementById('businessForm').addEventListener('submit',e=>{
-e.preventDefault();
-let emp=document.getElementById('bizEmployee').value;
-if(!emp){alert('Please add and select an employee');return;}
-business.push({
-id:Date.now().toString(),
-date:document.getElementById('bizDate').value,
-employee:emp,
-product:document.getElementById('bizProduct').value,
-client:document.getElementById('bizClient').value.trim(),
-amount:Number(document.getElementById('bizAmount').value),
-status:document.getElementById('bizStatus').value
-});
-saveData('momentum_business',business);
-e.target.reset();
-document.getElementById('bizDate').value=new Date().toISOString().slice(0,10);
-refresh();
-alert('Business entry saved successfully');
+    e.preventDefault();
+
+    let bizType=document.getElementById('bizType').value;
+    let emp=document.getElementById('bizEmployee').value;
+
+    if(bizType==='Employee' && !emp){
+        alert('Please select an employee');
+        return;
+    }
+
+    business.push({
+        id:Date.now().toString(),
+        date:document.getElementById('bizDate').value,
+        bizType:bizType,
+        employee:bizType==='Direct'?'':emp,
+        product:document.getElementById('bizProduct').value,
+        client:document.getElementById('bizClient').value.trim(),
+        amount:Number(document.getElementById('bizAmount').value),
+        status:document.getElementById('bizStatus').value
+    });
+
+    saveData('momentum_business',business);
+    e.target.reset();
+    document.getElementById('bizDate').value=new Date().toISOString().slice(0,10);
+    refresh();
+    alert('Business entry saved successfully');
 });
 document.getElementById('targetForm').addEventListener('submit',e=>{
 e.preventDefault();
