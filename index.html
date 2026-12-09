@@ -138,6 +138,14 @@ th{background:#edf2f8}
 <option>AIF</option>
 <option>Other</option>
 </select></div>
+  <div id="mfTypeWrap" style="display:none;">
+<label>Mutual Fund Type</label>
+<select id="mfType">
+<option value="">Select SIP / Lumpsum</option>
+<option value="SIP">SIP</option>
+<option value="Lumpsum">Lumpsum</option>
+</select>
+</div>
 <div><label>Client / Policy Reference</label><input id="bizClient" placeholder="Client or Policy Number"></div>
 <div><label>Business Amount (₹)</label><input type="number" id="bizAmount" min="0" step="0.01" required placeholder="Enter Amount"></div>
 <div><label>Business Status</label><select id="bizStatus"><option>Login</option><option>Issued</option><option>Pending</option><option>Rejected</option></select></div>
@@ -268,10 +276,12 @@ document.getElementById('businessForm').addEventListener('submit',e=>{
 
     business.push({
         id:Date.now().toString(),
+     
         date:document.getElementById('bizDate').value,
         bizType:bizType,
         employee:bizType==='Direct'?'':emp,
         product:document.getElementById('bizProduct').value,
+      mfType:document.getElementById('bizProduct').value==='Mutual Fund'?document.getElementById('mfType').value:'',
         client:document.getElementById('bizClient').value.trim(),
         amount:Number(document.getElementById('bizAmount').value),
         status:document.getElementById('bizStatus').value
@@ -279,9 +289,16 @@ document.getElementById('businessForm').addEventListener('submit',e=>{
 
     saveData('momentum_business',business);
     e.target.reset();
+
     document.getElementById('bizDate').value=new Date().toISOString().slice(0,10);
     refresh();
     alert('Business entry saved successfully');
+});
+  document.getElementById('bizProduct').addEventListener('change', function(){
+  const isMF = this.value === 'Mutual Fund';
+  document.getElementById('mfTypeWrap').style.display = isMF ? 'block' : 'none';
+  document.getElementById('mfType').required = isMF;
+  if (!isMF) document.getElementById('mfType').value = '';
 });
 document.getElementById('targetForm').addEventListener('submit',e=>{
 e.preventDefault();
