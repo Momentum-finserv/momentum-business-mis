@@ -215,6 +215,7 @@ let old=document.getElementById('reportEmployee').value;
 document.getElementById('reportEmployee').innerHTML='<option value="">All Employees</option>'+opts;
 document.getElementById('reportEmployee').value=old;
 }
+  
 function renderEmployees(){
 document.getElementById('employeeList').innerHTML=employees.map(e=>`
 <tr><td>${e.code}</td><td>${e.name}</td><td>${e.role}</td><td>${e.branch}</td><td>${e.mobile}</td><td>${e.manager}</td>
@@ -281,7 +282,10 @@ let now=new Date();
 let month=now.toISOString().slice(0,7);
 let year=String(now.getFullYear());
 let mtd=business.filter(b=>b.date&&b.date.startsWith(month)&&b.status!=='Rejected').reduce((s,b)=>s+b.amount,0);
-let ytd=business.filter(b=>b.date&&b.date.startsWith(year)&&b.status!=='Rejected').reduce((s,b)=>s+b.amount,0);
+let fyStartYear=now.getFullYear()-(now.getMonth()<3?1:0);
+let fyStart=fyStartYear+'-04-01';
+let today=now.toISOString().slice(0,10);
+let ytd=business.filter(b=>b.date&&b.date>=fyStart&&b.date<=today&&b.status!=='Rejected').reduce((s,b)=>s+b.amount,0);
 let target=targets.filter(t=>t.month===month).reduce((s,t)=>s+t.amount,0);
 document.getElementById('mtd').textContent=money(mtd);
 document.getElementById('ytd').textContent=money(ytd);
