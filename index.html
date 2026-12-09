@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momentum Business MIS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;font-family:Arial;color:#202b40}
+header{background:#142b50;color:white;padding:22px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:#cbd7e8}
+main{padding:20px;max-width:1200px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.card,.panel{background:white;border-radius:12px;padding:18px;box-shadow:0 2px 9px #0000000c;margin-bottom:16px}
+.card small{color:#68758a}
+.card h2{margin:12px 0 0;color:#1765bb}
+h3{margin-top:0}
+input,select,button{padding:11px;border:1px solid #d5dce7;border-radius:7px;font-size:14px;width:100%}
+button{background:#1765bb;color:white;border:0;cursor:pointer;font-weight:bold}
+button:hover{background:#104b90}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{font-size:13px;color:#536078;display:block;margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px;border-bottom:1px solid #e7ebf1;text-align:left}
+th{background:#f3f6fa}
+.scroll{overflow-x:auto}
+.progress{height:9px;background:#e7edf5;border-radius:8px;overflow:hidden;min-width:90px}
+.progress span{display:block;height:100%;background:#19a46b}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+nav button{width:auto;background:#e2eaf5;color:#17365d}
+nav button.active{background:#1765bb;color:white}
+.hidden{display:none}
+.muted{color:#78859a;font-size:12px}
+canvas{width:100%;height:230px}
+.danger{background:#c0392b}
+@media(max-width:600px){main{padding:10px}header{padding:17px}}
+</style>
+</head>
+<body>
+<header>
+<h1>MOMENTUM FINANCIAL SERVICES IMF LLP</h1>
+<p>Business MIS & Performance Dashboard</p>
+</header>
+<main>
+<nav>
+<button class="active" onclick="show('dashboard',this)">Dashboard</button>
+<button onclick="show('entry',this)">Daily Entry</button>
+<button onclick="show('targets',this)">Targets</button>
+<button onclick="show('reports',this)">Reports</button>
+</nav>
+
+<section id="dashboard">
+<div class="cards">
+<div class="card"><small>MTD BUSINESS</small><h2 id="mtd">₹0</h2></div>
+<div class="card"><small>YTD BUSINESS</small><h2 id="ytd">₹0</h2></div>
+<div class="card"><small>MONTHLY TARGET</small><h2 id="mtarget">₹0</h2></div>
+<div class="card"><small>MTD ACHIEVEMENT</small><h2 id="achievement">0%</h2></div>
+</div>
+<div class="panel">
+<h3>Daily Business Trend</h3>
+<canvas id="chart"></canvas>
+</div>
+<div class="panel">
+<h3>Product-wise MTD Business</h3>
+<div class="scroll"><table id="productTable"></table></div>
+</div>
+<div class="panel">
+<h3>Employee Performance</h3>
+<div class="scroll"><table id="employeeTable"></table></div>
+</div>
+<p class="muted">Financial year: April to March</p>
+</section>
+
+<section id="entry" class="hidden">
+<div class="panel">
+<h3>Daily Business Entry</h3>
+<form id="businessForm">
+<div class="formgrid">
+<div><label>Date</label><input type="date" id="date" required></div>
+<div><label>Employee Name</label><input id="employee" placeholder="Employee name" required></div>
+<div><label>Designation</label>
+<select id="role"><option>RM</option><option>ISP</option></select></div>
+<div><label>Branch</label>
+<select id="branch"><option>Noida</option><option>Meerut</option><option>Gorakhpur</option><option>Other</option></select></div>
+<div><label>Business Category</label>
+<select id="category">
+<option>Life Insurance</option><option>Health Insurance</option>
+<option>General Insurance</option><option>Mutual Fund</option>
+</select></div>
+<div><label>Business Type</label>
+<select id="type"><option>Regular Premium</option><option>Single Premium</option><option>SIP</option><option>Lumpsum</option><option>Rated Premium</option></select></div>
+<div><label>Business Amount (₹)</label><input type="number" id="amount" min="0" required></div>
+<div><label>Remarks</label><input id="remarks" placeholder="Optional"></div>
+</div>
+<br><button type="submit">Save Business Entry</button>
+</form>
+</div>
+<div class="panel">
+<h3>Recent Entries</h3>
+<div class="scroll"><table id="entriesTable"></table></div>
+</div>
+</section>
+
+<section id="targets" class="hidden">
+<div class="panel">
+<h3>Employee Target Setting</h3>
+<form id="targetForm">
+<div class="formgrid">
+<div><label>Employee Name</label><input id="tname" required></div>
+<div><label>Designation</label><select id="trole"><option>RM</option><option>ISP</option></select></div>
+<div><label>Monthly Target (₹)</label><input type="number" id="tmonth" min="0" required></div>
+<div><label>Annual Target (₹)</label><input type="number" id="tyear" min="0" required></div>
+</div>
+<br><button>Save Target</button>
+</form>
+</div>
+<div class="panel">
+<h3>Target vs Achievement</h3>
+<div class="scroll"><table id="targetTable"></table></div>
+</div>
+</section>
+
+<section id="reports" class="hidden">
+<div class="panel">
+<h3>Business Reports</h3>
+<div class="formgrid">
+<div><label>From Date</label><input type="date" id="from"></div>
+<div><label>To Date</label><input type="date" id="to"></div>
+<div><label>Employee</label><input id="filterEmployee" placeholder="All employees"></div>
+</div>
+<br><button onclick="report()">Generate Report</button>
+<button onclick="downloadCSV()" style="margin-top:9px;background:#168454">Download CSV</button>
+<div class="scroll" style="margin-top:15px"><table id="reportTable"></table></div>
+</div>
+</section>
+</main>
+
+<script>
+const key='momentumMIS_v1';
+let data=JSON.parse(localStorage.getItem(key)||'{"entries":[],"targets":[]}');
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+const today=new Date();
+$('date').value=today.toISOString().slice(0,10);
+function save(){localStorage.setItem(key,JSON.stringify(data));render();}
+function show(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+$(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+render();
+}
+function fyStart(d){
+let y=d.getFullYear();return new Date(y-(d.getMonth()<3?1:0),3,1);
+}
+function sum(list){return list.reduce((s,e)=>s+Number(e.amount),0);}
+function render(){
+let m=data.entries.filter(e=>e.date.slice(0,7)===today.toISOString().slice(0,7));
+let y=data.entries.filter(e=>new Date(e.date+'T00:00:00')>=fyStart(today));
+let mt=sum(m),yt=sum(y);
+let target=data.targets.reduce((s,t)=>s+Number(t.month),0);
+$('mtd').textContent=money(mt);$('ytd').textContent=money(yt);
+$('mtarget').textContent=money(target);
+$('achievement').textContent=(target?mt/target*100:0).toFixed(1)+'%';
+let cats=['Life Insurance','Health Insurance','General Insurance','Mutual Fund'];
+$('productTable').innerHTML='<tr><th>Category</th><th>MTD Business</th></tr>'+cats.map(c=>'<tr><td>'+c+'</td><td>'+money(sum(m.filter(e=>e.category===c)))+'</td></tr>').join('');
+let people=[...new Set([...data.targets.map(t=>t.name),...data.entries.map(e=>e.employee)])];
+$('employeeTable').innerHTML='<tr><th>Employee</th><th>Role</th><th>MTD</th><th>Target</th><th>Achievement</th></tr>'+people.map(n=>{
+let t=data.targets.find(x=>x.name.toLowerCase()===n.toLowerCase());
+let a=sum(m.filter(e=>e.employee.toLowerCase()===n.toLowerCase()));
+let tar=t?Number(t.month):0;
+return '<tr><td>'+n+'</td><td>'+(t?t.role:'-')+'</td><td>'+money(a)+'</td><td>'+money(tar)+'</td><td>'+(tar?(a/tar*100).toFixed(1):0)+'%</td></tr>';
+}).join('');
+$('entriesTable').innerHTML='<tr><th>Date</th><th>Employee</th><th>Category</th><th>Type</th><th>Amount</th><th></th></tr>'+data.entries.slice(-15).reverse().map((e,i)=>'<tr><td>'+e.date+'</td><td>'+e.employee+'</td><td>'+e.category+'</td><td>'+e.type+'</td><td>'+money(e.amount)+'</td><td><button class="danger" onclick="removeEntry('+(data.entries.length-1-i)+')">Delete</button></td></tr>').join('');
+$('targetTable').innerHTML='<tr><th>Employee</th><th>Role</th><th>Monthly Target</th><th>Annual Target</th></tr>'+data.targets.map(t=>'<tr><td>'+t.name+'</td><td>'+t.role+'</td><td>'+money(t.month)+'</td><td>'+money(t.year)+'</td></tr>').join('');
+drawChart(m);
+}
+function removeEntry(i){if(confirm('Delete this entry?')){data.entries.splice(i,1);save();}}
+$('businessForm').onsubmit=e=>{
+e.preventDefault();
+data.entries.push({date:$('date').value,employee:$('employee').value.trim(),role:$('role').value,branch:$('branch').value,category:$('category').value,type:$('type').value,amount:Number($('amount').value),remarks:$('remarks').value});
+e.target.reset();$('date').value=today.toISOString().slice(0,10);save();alert('Business entry saved.');
+};
+$('targetForm').onsubmit=e=>{
+e.preventDefault();
+let n=$('tname').value.trim();
+let old=data.targets.findIndex(t=>t.name.toLowerCase()===n.toLowerCase());
+let t={name:n,role:$('trole').value,month:Number($('tmonth').value),year:Number($('tyear').value)};
+if(old>=0)data.targets[old]=t;else data.targets.push(t);
+e.target.reset();save();alert('Target saved.');
+};
+function drawChart(list){
+let c=$('chart'),ctx=c.getContext('2d'),w=c.clientWidth,h=230;
+c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;
+ctx.scale(devicePixelRatio,devicePixelRatio);
+ctx.clearRect(0,0,w,h);
+let days=Array.from({length:today.getDate()},(_,i)=>i+1);
+let vals=days.map(d=>sum(list.filter(e=>Number(e.date.slice(8,10))===d)));
+let max=Math.max(...vals,1);
+ctx.strokeStyle='#1765bb';ctx.lineWidth=2;ctx.beginPath();
+vals.forEach((v,i)=>{let x=10+i*(w-20)/Math.max(vals.length-1,1),y=h-20-v/max*(h-45);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+ctx.stroke();
+ctx.fillStyle='#536078';ctx.font='11px Arial';
+days.forEach((d,i)=>{if(d===1||d%5===0){let x=10+i*(w-20)/Math.max(days.length-1,1);ctx.fillText(d,x,h-3);}});
+}
+function report(){
+let from=$('from').value,to=$('to').value,n=$('filterEmployee').value.toLowerCase();
+let list=data.entries.filter(e=>(!from||e.date>=from)&&(!to||e.date<=to)&&(!n||e.employee.toLowerCase().includes(n)));
+$('reportTable').innerHTML='<tr><th>Date</th><th>Employee</th><th>Role</th><th>Category</th><th>Type</th><th>Amount</th></tr>'+list.map(e=>'<tr><td>'+e.date+'</td><td>'+e.employee+'</td><td>'+e.role+'</td><td>'+e.category+'</td><td>'+e.type+'</td><td>'+money(e.amount)+'</td></tr>').join('')+'<tr><th colspan="5">Total</th><th>'+money(sum(list))+'</th></tr>';
+}
+function downloadCSV(){
+let rows=[['Date','Employee','Role','Branch','Category','Type','Amount','Remarks'],...data.entries.map(e=>[e.date,e.employee,e.role,e.branch,e.category,e.type,e.amount,e.remarks])];
+let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='Momentum_Business_MIS.csv';a.click();URL.revokeObjectURL(a.href);
+}
+render();
+</script>
+</body>
+</html>
