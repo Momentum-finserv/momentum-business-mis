@@ -228,14 +228,19 @@ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'))
 btn.classList.add('active');
 refresh();
 }
+
 function employeeName(id){
+if(!id) return 'Direct Business';
 let e=employees.find(x=>x.id===id);
 return e?e.name:'Unknown';
 }
 function employeeRole(id){
+if(!id) return 'Direct';
 let e=employees.find(x=>x.id===id);
 return e?e.role:'-';
 }
+
+
 function refreshDropdowns(){
 let opts=employees.map(e=>`<option value="${e.id}">${e.code} - ${e.name} (${e.role})</option>`).join('');
 ['bizEmployee','targetEmployee'].forEach(id=>{
