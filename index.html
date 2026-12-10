@@ -55,12 +55,26 @@ th{background:#edf2f8}
 </nav>
 
 <section id="dashboard">
+
 <div class="cards">
-<div class="card"><div class="small">MTD BUSINESS</div><div class="number" id="mtd">₹0</div></div>
-<div class="card"><div class="small">YTD BUSINESS</div><div class="number" id="ytd">₹0</div></div>
+<div class="card"><div class="small">TOTAL MTD BUSINESS</div><div class="number" id="mtd">₹0</div></div>
+<div class="card"><div class="small">INSURANCE MTD</div><div class="number" id="mtdInsurance">₹0</div></div>
+<div class="card"><div class="small">MUTUAL FUND MTD</div><div class="number" id="mtdMF">₹0</div></div>
+<div class="card"><div class="small">SIF MTD</div><div class="number" id="mtdSIF">₹0</div></div>
+<div class="card"><div class="small">PMS MTD</div><div class="number" id="mtdPMS">₹0</div></div>
+<div class="card"><div class="small">AIF MTD</div><div class="number" id="mtdAIF">₹0</div></div>
+<div class="card"><div class="small">OTHER MTD</div><div class="number" id="mtdOther">₹0</div></div>
+<div class="card"><div class="small">TOTAL YTD BUSINESS</div><div class="number" id="ytd">₹0</div></div>
+<div class="card"><div class="small">INSURANCE YTD</div><div class="number" id="ytdInsurance">₹0</div></div>
+<div class="card"><div class="small">MUTUAL FUND YTD</div><div class="number" id="ytdMF">₹0</div></div>
+<div class="card"><div class="small">SIF YTD</div><div class="number" id="ytdSIF">₹0</div></div>
+<div class="card"><div class="small">PMS YTD</div><div class="number" id="ytdPMS">₹0</div></div>
+<div class="card"><div class="small">AIF YTD</div><div class="number" id="ytdAIF">₹0</div></div>
+<div class="card"><div class="small">OTHER YTD</div><div class="number" id="ytdOther">₹0</div></div>
 <div class="card"><div class="small">MONTHLY TARGET</div><div class="number" id="monthlyTarget">₹0</div></div>
 <div class="card"><div class="small">MTD ACHIEVEMENT</div><div class="number" id="achievement">0%</div></div>
 </div>
+
 <div class="panel">
 <h2>Employee Summary</h2>
 <div class="cards">
@@ -330,11 +344,38 @@ document.getElementById('achievement').textContent=(target?mtd/target*100:0).toF
 document.getElementById('rmCount').textContent=employees.filter(e=>e.role==='RM').length;
 document.getElementById('ispCount').textContent=employees.filter(e=>e.role==='ISP').length;
 document.getElementById('posCount').textContent=employees.filter(e=>e.role==='POS').length;
+
 let products=['Life Insurance','Health Insurance','General Insurance','Mutual Fund','SIF','PMS','AIF','Other'];
+
+function categoryTotal(category,startDate,endDate){
+return business.filter(b=>{
+if(!b.date || b.date<startDate || b.date>endDate || b.status==='Rejected') return false;
+if(category==='Insurance') return ['Life Insurance','Health Insurance','General Insurance'].includes(b.product);
+return b.product===category;
+}).reduce((s,b)=>s+Number(b.amount||0),0);
+}
+
+let monthStart=month+'-01';
+
+document.getElementById('mtdInsurance').textContent=money(categoryTotal('Insurance',monthStart,today));
+document.getElementById('mtdMF').textContent=money(categoryTotal('Mutual Fund',monthStart,today));
+document.getElementById('mtdSIF').textContent=money(categoryTotal('SIF',monthStart,today));
+document.getElementById('mtdPMS').textContent=money(categoryTotal('PMS',monthStart,today));
+document.getElementById('mtdAIF').textContent=money(categoryTotal('AIF',monthStart,today));
+document.getElementById('mtdOther').textContent=money(categoryTotal('Other',monthStart,today));
+
+document.getElementById('ytdInsurance').textContent=money(categoryTotal('Insurance',fyStart,today));
+document.getElementById('ytdMF').textContent=money(categoryTotal('Mutual Fund',fyStart,today));
+document.getElementById('ytdSIF').textContent=money(categoryTotal('SIF',fyStart,today));
+document.getElementById('ytdPMS').textContent=money(categoryTotal('PMS',fyStart,today));
+document.getElementById('ytdAIF').textContent=money(categoryTotal('AIF',fyStart,today));
+document.getElementById('ytdOther').textContent=money(categoryTotal('Other',fyStart,today));
+
 document.getElementById('productSummary').innerHTML=products.map(p=>{
-let amount=business.filter(b=>b.product===p&&b.date&&b.date.startsWith(month)&&b.status!=='Rejected').reduce((s,b)=>s+b.amount,0);
+let amount=business.filter(b=>b.product===p&&b.date&&b.date.startsWith(month)&&b.status!=='Rejected').reduce((s,b)=>s+Number(b.amount||0),0);
 return `<tr><td>${p}</td><td>${money(amount)}</td></tr>`;
 }).join('');
+
 document.getElementById('recentEntries').innerHTML=[...business].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(b=>`
 <tr><td>${b.date}</td><td>${employeeName(b.employee)}</td><td>${employeeRole(b.employee)}</td><td>${b.product}</td><td>${money(b.amount)}</td></tr>`).join('');
 }
