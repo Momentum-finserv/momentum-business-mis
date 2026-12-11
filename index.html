@@ -272,6 +272,44 @@ let old=document.getElementById('reportEmployee').value;
 document.getElementById('reportEmployee').innerHTML='<option value="">All Employees</option>'+opts;
 document.getElementById('reportEmployee').value=old;
 }
+
+function renderReport(){
+  let fromDate=document.getElementById('fromDate').value;
+  let toDate=document.getElementById('toDate').value;
+  let empFilter=document.getElementById('reportEmployee').value;
+  let roleFilter=document.getElementById('reportRole').value;
+
+  let filtered=business.filter(b=>{
+    if(fromDate && b.date<fromDate) return false;
+    if(toDate && b.date>toDate) return false;
+    if(empFilter && b.employee!==empFilter) return false;
+
+    let role=employeeRole(b.employee);
+    if(roleFilter && role!==roleFilter) return false;
+
+    return true;
+  });
+
+  let total=filtered
+    .filter(b=>b.status!=='Rejected')
+    .reduce((sum,b)=>sum+Number(b.amount||0),0);
+
+  document.getElementById('reportTotal').textContent='Total: '+money(total);
+
+  document.getElementById('reportList').innerHTML=filtered.map(b=>`
+    <tr>
+      <td>${b.date||''}</td>
+      <td>${employeeName(b.employee)}</td>
+      <td>${employeeRole(b.employee)}</td>
+      <td>${b.product||''}</td>
+      <td>${b.client||''}</td>
+      <td>${b.status||''}</td>
+      <td>${money(b.amount)}</td>
+      <td><button onclick="editBusiness('${b.id}')">Edit</button></td>
+    </tr>
+  `).join('');
+}
+
   
 function renderEmployees(){
 document.getElementById('employeeList').innerHTML=employees.map(e=>`
