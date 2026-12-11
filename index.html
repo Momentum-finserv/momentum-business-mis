@@ -52,6 +52,7 @@ th{background:#edf2f8}
 <button onclick="showTab('entry',this)">Daily Entry</button>
 <button onclick="showTab('targets',this)">Targets</button>
 <button onclick="showTab('reports',this)">Reports</button>
+  <button onclick="showTab('commission',this)">Commission Management</button>
 </nav>
 
 <section id="dashboard">
@@ -230,7 +231,92 @@ th{background:#edf2f8}
 <tbody id="reportList"></tbody>
 </table></div>
 </div>
+  </section>
+<section id="commission" class="hidden">
+  <div class="panel">
+    <h2>Commission Management</h2>
+    <p>Commission Entry</p>
+
+    <div class="grid">
+      <div>
+        <label>Name / Employee</label>
+        <select id="commEmployee">
+          <option value="">Select Employee</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Role</label>
+        <select id="commRole">
+          <option>ISP</option>
+          <option>POS</option>
+          <option>SM</option>
+          <option>Direct</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Product Category</label>
+        <select id="commProduct">
+          <option>Life Insurance</option>
+          <option>Health Insurance</option>
+          <option>General Insurance</option>
+          <option>Mutual Fund</option>
+          <option>SIF</option>
+          <option>PMS</option>
+          <option>AIF</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Business Amount (₹)</label>
+        <input type="number" id="commBusiness" min="0">
+      </div>
+
+      <div>
+        <label>Commission Percentage (%)</label>
+        <input type="number" id="commPercent" min="0" step="0.01">
+      </div>
+
+      <div>
+        <label>Commission Amount (₹) - Manual</label>
+        <input type="number" id="commManual" min="0">
+      </div>
+
+      <div>
+        <label>Payment Status</label>
+        <select id="commStatus">
+          <option>Payable</option>
+          <option>Paid</option>
+          <option>Pending</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Payment Date</label>
+        <input type="date" id="commPaymentDate">
+      </div>
+    </div>
+
+    <button onclick="saveCommission()">Save Commission</button>
+    <h3>Commission Records</h3>
+    <p id="commissionTotal" class="number">Total: ₹0</p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th><th>Role</th><th>Product</th>
+            <th>Business</th><th>Commission</th><th>Status</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="commissionList"></tbody>
+      </table>
+    </div>
+  </div>
 </section>
+
+
 </main>
 
 <script>
@@ -263,7 +349,7 @@ return e?e.role:'-';
 
 function refreshDropdowns(){
 let opts=employees.map(e=>`<option value="${e.id}">${e.code} - ${e.name} (${e.role})</option>`).join('');
-['bizEmployee','targetEmployee'].forEach(id=>{
+['bizEmployee','targetEmployee','commEmployee'].forEach(id=>{
 let old=document.getElementById(id).value;
 document.getElementById(id).innerHTML='<option value="">Select Employee</option>'+opts;
 document.getElementById(id).value=old;
@@ -749,6 +835,141 @@ function deleteBusiness(id){
   refresh();
   alert('Business entry deleted.');
 }
+  
+
+function renderCommission(){
+  let records=getData('momentum_commissions');
+  let total=records.reduce((s,r)=>s+Number(r.commission||0),0);
+
+  document.getElementById('commissionTotal').textContent='Total Commission: '+money(total);
+
+  document.getElementById('commissionList').innerHTML=records.map(r=>`
+    <tr>
+      <td>${r.name}</td>
+      <td>${r.role}</td>
+      <td>${r.product}</td>
+      <td>${money(r.business)}</td>
+      <td>${money(r.commission)}</td>
+      <td>${r.status}</td>
+      <td>
+        <button onclick="editCommission('${r.id}')">Edit</button>
+        <button class="secondary" onclick="deleteCommission('${r.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function editCommission(id){
+  let records=getData('momentum_commissions');
+  let r=records.find(x=>String(x.id)===String(id));
+  if(!r) return;
+
+  let name=prompt('Name / Employee:',r.name);
+  if(name===null) return;
+
+  let role=prompt('Role (ISP / POS / SM / Direct):',r.role);
+  if(role===null) return;
+
+  let product=prompt('Product Category:',r.product);
+  if(product===null) return;
+
+  let business=prompt('Business Amount:',r.business);
+  if(business===null) return;
+
+  let percent=prompt('Commission Percentage:',r.percent);
+  if(percent===null) return;
+
+  let commission=prompt('Commission Amount:',r.commission);
+  if(commission===null) return;
+
+  let status=prompt('Payment Status (Payable / Paid / Pending):',r.status);
+  if(status===null) return;
+
+  let paymentDate=prompt('Payment Date:',r.paymentDate||'');
+  if(paymentDate===null) return;
+
+  business=Number(business);
+  percent=Number(percent);
+  commission=Number(commission);
+
+  if(!name.trim() || business<0 || commission<0 || percent<0){
+    alert('Please enter valid details.');
+    return;
+  }
+
+  r.name=name.trim();
+  r.role=role;
+  r.product=product;
+  r.business=business;
+  r.percent=percent;
+  r.commission=commission;
+  r.status=status;
+  r.paymentDate=paymentDate;
+
+  if(role==='Direct') r.employee='';
+
+  saveData('momentum_commissions',records);
+  renderCommission();
+  alert('Commission record updated successfully.');
+}
+
+function deleteCommission(id){
+  if(!confirm('Are you sure you want to delete this commission record?')) return;
+
+  let records=getData('momentum_commissions');
+  records=records.filter(r=>String(r.id)!==String(id));
+
+  saveData('momentum_commissions',records);
+  renderCommission();
+  alert('Commission record deleted successfully.');
+}
+
+function saveCommission(){
+  let employeeId=document.getElementById('commEmployee').value;
+  let role=document.getElementById('commRole').value;
+  let product=document.getElementById('commProduct').value;
+  let businessAmount=Number(document.getElementById('commBusiness').value);
+  let percent=Number(document.getElementById('commPercent').value);
+  let manual=Number(document.getElementById('commManual').value);
+  let status=document.getElementById('commStatus').value;
+  let paymentDate=document.getElementById('commPaymentDate').value;
+
+ if((role!=='Direct' && !employeeId) || businessAmount<=0){
+    alert('Please select employee and enter business amount.');
+    return;
+  }
+
+  let emp=employees.find(e=>String(e.id)===String(employeeId));
+  let commission=manual>0?manual:businessAmount*percent/100;
+
+  if(commission<=0){
+    alert('Please enter commission percentage or manual commission amount.');
+    return;
+  }
+
+  let records=getData('momentum_commissions');
+  records.push({
+    id:Date.now().toString(),
+    name:emp?emp.name:'Direct Business',
+   employee:role==='Direct'?'':employeeId,
+    role:role,
+    product:product,
+    business:businessAmount,
+    percent:percent,
+    commission:commission,
+    status:status,
+    paymentDate:paymentDate
+  });
+
+  saveData('momentum_commissions',records);
+  document.getElementById('commBusiness').value='';
+  document.getElementById('commPercent').value='';
+  document.getElementById('commManual').value='';
+  document.getElementById('commPaymentDate').value='';
+  renderCommission();
+  alert('Commission saved successfully.');
+}
+
 function refresh(){
   refreshDropdowns();
   renderEmployees();
