@@ -978,6 +978,52 @@ function refresh(){
   renderTargets();
   renderReport();
 }
+  
+// RESTORE BACKUP BUTTON
+(function(){
+  const box=document.createElement('div');
+  box.style='padding:15px;margin:10px;background:#fff;border:2px solid #2563eb;border-radius:8px;';
+
+  box.innerHTML=`
+    <b>Restore MIS Backup</b>
+    <p>Select your Momentum_MIS_Backup.json file</p>
+    <input type="file" id="restoreBackupFile" accept=".json,application/json">
+  `;
+
+  document.body.insertBefore(box,document.body.firstChild);
+
+  document.getElementById('restoreBackupFile').addEventListener('change',async function(){
+    const file=this.files[0];
+    if(!file) return;
+
+    try{
+      const data=JSON.parse(await file.text());
+
+      if(!Array.isArray(data.employees) ||
+         !Array.isArray(data.business) ||
+         !Array.isArray(data.targets)){
+        alert('Invalid backup file.');
+        return;
+      }
+
+      if(!confirm('Restore backup? Current MIS data will be replaced.')) return;
+
+      employees=data.employees;
+      business=data.business;
+      targets=data.targets;
+
+      saveData('momentum_employees',employees);
+      saveData('momentum_business',business);
+      saveData('momentum_targets',targets);
+
+      refresh();
+      alert('Backup restored successfully!');
+    }catch(e){
+      alert('Backup file could not be read.');
+    }
+  });
+})();
+
 document.getElementById('bizDate').value=new Date().toISOString().slice(0,10);
 document.getElementById('targetMonth').value=new Date().toISOString().slice(0,7);
 refresh();
