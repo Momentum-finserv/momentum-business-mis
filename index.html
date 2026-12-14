@@ -382,7 +382,7 @@ function renderReport(){
 
   document.getElementById('reportTotal').textContent='Total: '+money(total);
 
- document.getElementById('reportList').innerHTML=[...filtered].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(b=>
+ document.getElementById('reportList').innerHTML=[...filtered].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(b=>`
     <tr>
       <td>${b.date||''}</td>
       <td>${employeeName(b.employee)}</td>
@@ -392,8 +392,8 @@ function renderReport(){
       <td>${b.status||''}</td>
       <td>${money(b.amount)}</td>
       <td><button onclick="editBusiness('${b.id}')">Edit</button></td>
-    </tr>
-  `).join('');
+    </tr>`
+   ).join('');
 }
 
   
