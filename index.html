@@ -368,7 +368,7 @@ function renderReport(){
   let filtered=business.filter(b=>{
     if(fromDate && b.date<fromDate) return false;
     if(toDate && b.date>toDate) return false;
-    if(empFilter && b.employee!==empFilter) return false;
+   if(empFilter && (b.employee||'000')!==empFilter) return false;
 
     let role=employeeRole(b.employee);
     if(roleFilter && role!==roleFilter) return false;
@@ -382,7 +382,7 @@ function renderReport(){
 
   document.getElementById('reportTotal').textContent='Total: '+money(total);
 
-  document.getElementById('reportList').innerHTML=filtered.map(b=>`
+ document.getElementById('reportList').innerHTML=[...filtered].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(b=>
     <tr>
       <td>${b.date||''}</td>
       <td>${employeeName(b.employee)}</td>
