@@ -541,7 +541,7 @@ let emp=document.getElementById('reportEmployee').value;
 let role=document.getElementById('reportRole').value;
 return business.filter(b=>{
 let e=employees.find(x=>x.id===b.employee);
-return (!from||b.date>=from)&&(!to||b.date<=to)&&(!emp||b.employee===emp)&&(!role||(e&&e.role===role));
+return (!from||b.date>=from)&&(!to||b.date<=to)&&(!emp||b.employee===emp||(emp==='000'&&!b.employee))&&(!role||(e&&e.role===role));
 }).sort((a,b)=>b.date.localeCompare(a.date));
 }
 function editBusiness(index){
