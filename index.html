@@ -318,7 +318,7 @@ th{background:#edf2f8}
 
 
 </main>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const getData = key => JSON.parse(localStorage.getItem(key)||'[]');
 const saveData = (key,data) => localStorage.setItem(key,JSON.stringify(data));
@@ -1028,6 +1028,7 @@ function refresh(){
 document.getElementById('bizDate').value=new Date().toISOString().slice(0,10);
 document.getElementById('targetMonth').value=new Date().toISOString().slice(0,7);
 refresh();
+
 </script>
 </body>
 </html>
