@@ -320,6 +320,14 @@ th{background:#edf2f8}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+  const SUPABASE_URL = 'https://byatglcecowopuobphft.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_FaHqXlzwY3O3KcnzzFylrw_kcw5-qm-';
+
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 const getData = key => JSON.parse(localStorage.getItem(key)||'[]');
 const saveData = (key,data) => localStorage.setItem(key,JSON.stringify(data));
 let employees=getData('momentum_employees');
