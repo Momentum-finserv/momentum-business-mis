@@ -52,7 +52,15 @@ th{background:#edf2f8}
     <label>Email</label><input id="loginEmail" type="email" required autocomplete="username" placeholder="Registered email">
     <label>Password</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Password">
     <button type="submit">Sign In</button>
+    <button type="button" id="forgotPasswordBtn" class="secondary" style="margin-left:8px">Forgot Password?</button>
     <p id="loginMessage" class="notice" role="status"></p>
+  </form>
+  <form id="resetPasswordForm" class="hidden">
+    <h3>Set New Password</h3>
+    <label>New Password</label><input id="newPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Enter new password (minimum 8 characters)">
+    <label>Confirm New Password</label><input id="confirmNewPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Confirm new password">
+    <button type="submit">Update Password</button>
+    <p id="resetPasswordMessage" class="notice" role="status"></p>
   </form>
 </section>
 <main id="appMain" class="hidden">
@@ -344,6 +352,7 @@ const supabaseClient = window.supabase.createClient(
 );
 const getData = key => JSON.parse(localStorage.getItem(key)||'[]');
 let currentUser = null;
+let passwordRecoveryMode = false;
 const ADMIN_UID = '1132258c-afa2-4ad1-81a2-4086faa603cb';
 const TABLES = {momentum_employees:'employees',momentum_business:'business_entries',momentum_targets:'monthly_targets',momentum_commissions:'commission_records'};
 let cloudReady = false;
@@ -409,6 +418,7 @@ async function signOutMIS(){await supabaseClient.auth.signOut();location.reload(
 async function initMISAuth(){
   const gate=document.getElementById('authGate'),app=document.getElementById('appMain'),msg=document.getElementById('loginMessage');
   const {data:{session}}=await supabaseClient.auth.getSession();
+  if(passwordRecoveryMode){gate.classList.remove('hidden');app.classList.add('hidden');document.getElementById('loginForm').classList.add('hidden');document.getElementById('resetPasswordForm').classList.remove('hidden');return;}
   if(!session){gate.classList.remove('hidden');app.classList.add('hidden');return;}
   currentUser=session.user;
   try{
@@ -430,6 +440,47 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();const msg=document.getElementById('loginMessage');msg.textContent='Signing in...';
   const {error}=await supabaseClient.auth.signInWithPassword({email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value});
   if(error){msg.textContent=error.message;return;} await initMISAuth();
+});
+
+// Password recovery is available to every authenticated MIS user.
+document.getElementById('forgotPasswordBtn').addEventListener('click',async()=>{
+  const email=document.getElementById('loginEmail').value.trim();
+  const msg=document.getElementById('loginMessage');
+  if(!email){msg.textContent='Please enter your registered email address first.';document.getElementById('loginEmail').focus();return;}
+  msg.textContent='Sending password reset link...';
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});
+  msg.textContent=error?('Could not send reset link: '+error.message):'If this email is registered, a password reset link has been sent. Please check your inbox and spam folder.';
+});
+
+supabaseClient.auth.onAuthStateChange((event)=>{
+  if(event==='PASSWORD_RECOVERY'){
+    passwordRecoveryMode=true;
+    document.getElementById('authGate').classList.remove('hidden');
+    document.getElementById('appMain').classList.add('hidden');
+    document.getElementById('loginForm').classList.add('hidden');
+    document.getElementById('resetPasswordForm').classList.remove('hidden');
+    document.getElementById('loginMessage').textContent='';
+  }
+});
+
+document.getElementById('resetPasswordForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const password=document.getElementById('newPassword').value;
+  const confirmPassword=document.getElementById('confirmNewPassword').value;
+  const msg=document.getElementById('resetPasswordMessage');
+  if(password.length<8){msg.textContent='Password must be at least 8 characters.';return;}
+  if(password!==confirmPassword){msg.textContent='Passwords do not match.';return;}
+  msg.textContent='Updating password...';
+  const {error}=await supabaseClient.auth.updateUser({password});
+  if(error){msg.textContent='Password update failed: '+error.message;return;}
+  await supabaseClient.auth.signOut();
+  passwordRecoveryMode=false;
+  document.getElementById('resetPasswordForm').classList.add('hidden');
+  document.getElementById('loginForm').classList.remove('hidden');
+  document.getElementById('loginPassword').value='';
+  msg.textContent='';
+  document.getElementById('loginMessage').textContent='Password updated successfully. Please sign in with your new password.';
 });
 
 function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
