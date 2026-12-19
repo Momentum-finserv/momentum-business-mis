@@ -271,7 +271,20 @@ tbody tr:hover{background:#f8fbff}
 <div><label>To Date</label><input type="date" id="toDate"></div>
 <div><label>Employee</label><select id="reportEmployee"><option value="">All Employees</option></select></div>
 <select id="reportRole"><option value="">All Roles</option><option>RM</option><option>ISP</option><option>POS</option><option>Direct</option></select>
-</div>
+<div>
+<label>Product Category</label>
+<select id="reportProduct">
+<option value="">All Categories</option>
+<option>Life Insurance</option>
+<option>Health Insurance</option>
+<option>General Insurance</option>
+<option>Mutual Fund</option>
+<option>SIF</option>
+<option>PMS</option>
+<option>AIF</option>
+<option>Other</option>
+</select>
+</div></div>
 <div class="actions">
 <button onclick="renderReport()">Apply Filter</button>
 <button class="secondary" onclick="downloadCSV()">Download CSV</button>
@@ -551,7 +564,7 @@ function renderReport(){
   let toDate=document.getElementById('toDate').value;
   let empFilter=document.getElementById('reportEmployee').value;
   let roleFilter=document.getElementById('reportRole').value;
-
+let productFilter=document.getElementById('reportProduct').value;
   let filtered=business.filter(b=>{
     if(fromDate && b.date<fromDate) return false;
     if(toDate && b.date>toDate) return false;
@@ -560,6 +573,7 @@ function renderReport(){
     let role=employeeRole(b.employee);
     if(roleFilter && role!==roleFilter) return false;
 
+    if(productFilter && b.product!==productFilter) return false;
     return true;
   });
 
