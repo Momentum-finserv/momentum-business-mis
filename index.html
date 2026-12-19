@@ -6,36 +6,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Momentum Business MIS</title>
 <style>
+:root{--navy:#10284b;--blue:#1765bb;--ink:#20324b;--muted:#718096;--line:#e6edf5;--bg:#f4f7fb}
 *{box-sizing:border-box}
-body{margin:0;background:#f1f4f9;font-family:Arial,sans-serif;color:#24344d}
-header{background:#142b50;color:white;padding:22px 25px}
-header h1{font-size:23px;margin:0}
-header p{margin:7px 0 0;color:#cbd7e8}
-main{max-width:1250px;margin:auto;padding:20px}
-nav{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:20px}
-nav button{width:auto;background:#dce6f4;color:#17365d}
-button{padding:11px 16px;border:0;border-radius:7px;background:#1765bb;color:white;cursor:pointer;font-weight:bold}
-button:hover{opacity:.88}
-nav button.active{background:#1765bb;color:white}
-.card,.panel{background:white;border-radius:12px;padding:18px;margin-bottom:17px;box-shadow:0 2px 9px #0000000c}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
-.small{color:#68758a;font-size:13px}
-.number{font-size:25px;color:#1765bb;font-weight:bold;margin-top:10px}
-h2{font-size:19px;margin-top:0}
+body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#10284b,#1b4778);color:white;padding:25px max(22px,calc((100% - 1320px)/2));box-shadow:0 4px 18px #10284b20}
+header h1{font-size:23px;letter-spacing:.25px;margin:0;font-weight:750}
+header p{margin:7px 0 0;color:#d1deef;font-size:14px}
+main{max-width:1360px;margin:auto;padding:22px}
+nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:22px;padding:11px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 20px #1b365610;position:sticky;top:8px;z-index:5}
+nav button{width:auto;background:#f0f4fa;color:#38516f;padding:10px 14px;font-size:13px}
+button{padding:11px 16px;border:0;border-radius:8px;background:var(--blue);color:white;cursor:pointer;font-weight:700;transition:transform .15s,opacity .15s}
+button:hover{opacity:.92;transform:translateY(-1px)}
+nav button.active{background:var(--navy);color:white;box-shadow:0 3px 8px #10284b25}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:19px;margin-bottom:18px;box-shadow:0 5px 18px #1b365608}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.small{color:var(--muted);font-size:12px;letter-spacing:.35px;font-weight:650}
+.number{font-size:25px;color:var(--blue);font-weight:750;margin-top:9px;letter-spacing:-.4px;overflow-wrap:anywhere}
+h2{font-size:18px;margin:0 0 17px;color:#203653}
 h3{font-size:16px}
-input,select{width:100%;padding:11px;border:1px solid #ccd4df;border-radius:6px;margin:6px 0 13px;font-size:14px}
-label{font-size:13px;font-weight:bold}
+input,select{width:100%;padding:11px 12px;border:1px solid #d5deea;border-radius:8px;margin:6px 0 13px;font-size:14px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #b9d7fa;border-color:#6ba5e8}
+label{font-size:13px;font-weight:700;color:#40536d}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:11px;border-bottom:1px solid #e4e9f0;text-align:left;font-size:13px}
-th{background:#edf2f8}
-.tablewrap{overflow-x:auto}
-.danger{background:#c0392b}
-.secondary{background:#52657d}
-.hidden{display:none}
+th,td{padding:12px;border-bottom:1px solid #e9eef5;text-align:left;font-size:13px}
+th{background:#f2f6fb;color:#40536d;font-size:12px;text-transform:uppercase;letter-spacing:.35px}
+tbody tr:hover{background:#f8fbff}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+.danger{background:#c0392b}.secondary{background:#52657d}.hidden{display:none}
 .actions{display:flex;gap:7px;flex-wrap:wrap}
-.notice{font-size:13px;color:#68758a;margin-top:12px}
-@media(max-width:600px){main{padding:12px}header{padding:18px}header h1{font-size:19px}}
+.notice{font-size:13px;color:var(--muted);margin-top:12px}
+/* Dashboard presentation */
+.dashboard-intro{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:2px 0 18px}
+.dashboard-intro h2{font-size:22px;margin:0 0 5px}.dashboard-intro p{margin:0;color:var(--muted);font-size:13px}
+.section-kicker{font-size:11px;color:#7a8aa0;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;margin:25px 0 11px}
+.kpi-card{position:relative;overflow:hidden;min-height:112px;padding:17px 18px;border-top:3px solid #c9d8eb}
+.kpi-card:after{content:"";position:absolute;width:76px;height:76px;border-radius:50%;right:-28px;bottom:-38px;background:#edf4fc}
+.kpi-card.primary{border-top-color:#1765bb}.kpi-card.primary .number{color:#1765bb}
+.kpi-card.green{border-top-color:#1b9a70}.kpi-card.green .number{color:#16835f}
+.kpi-card.purple{border-top-color:#8064c8}.kpi-card.purple .number{color:#7055b7}
+.kpi-card.orange{border-top-color:#d68a2c}.kpi-card.orange .number{color:#bd741e}
+.kpi-card.dark{background:#132f55;color:#fff;border:0}.kpi-card.dark .small{color:#c4d5e9}.kpi-card.dark .number{color:#fff}.kpi-card.dark:after{background:#ffffff12}
+.dashboard-lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.employee-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.employee-stat{background:#f6f9fd;border:1px solid var(--line);border-radius:11px;padding:15px}
+.employee-stat .number{font-size:24px}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.panel-heading h2{margin:0}
+@media(max-width:800px){.dashboard-lower{grid-template-columns:1fr}}
+@media(max-width:600px){main{padding:12px}header{padding:18px}header h1{font-size:18px}nav{position:static;padding:9px}nav button{flex:1 1 auto}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card,.panel{padding:14px}.number{font-size:20px}.employee-stat-grid{gap:7px}.employee-stat{padding:10px}.dashboard-intro h2{font-size:20px}}
 </style>
 </head>
 <body>
@@ -78,47 +97,58 @@ th{background:#edf2f8}
 </nav>
 
 <section id="dashboard">
-
+<div class="dashboard-intro">
+  <div><h2>Business Overview</h2><p>Momentum Financial Services · Live performance snapshot</p></div>
+  <div class="small">MTD = Current Month &nbsp; | &nbsp; YTD = Current Financial Year</div>
+</div>
+<div class="section-kicker">Business at a glance · Month to date</div>
 <div class="cards">
-<div class="card"><div class="small">TOTAL MTD BUSINESS</div><div class="number" id="mtd">₹0</div></div>
-<div class="card"><div class="small">INSURANCE MTD</div><div class="number" id="mtdInsurance">₹0</div></div>
-<div class="card"><div class="small">MUTUAL FUND MTD</div><div class="number" id="mtdMF">₹0</div></div>
-<div class="card"><div class="small">SIF MTD</div><div class="number" id="mtdSIF">₹0</div></div>
-<div class="card"><div class="small">PMS MTD</div><div class="number" id="mtdPMS">₹0</div></div>
-<div class="card"><div class="small">AIF MTD</div><div class="number" id="mtdAIF">₹0</div></div>
-<div class="card"><div class="small">OTHER MTD</div><div class="number" id="mtdOther">₹0</div></div>
-<div class="card"><div class="small">TOTAL YTD BUSINESS</div><div class="number" id="ytd">₹0</div></div>
-<div class="card"><div class="small">INSURANCE YTD</div><div class="number" id="ytdInsurance">₹0</div></div>
-<div class="card"><div class="small">MUTUAL FUND YTD</div><div class="number" id="ytdMF">₹0</div></div>
-<div class="card"><div class="small">SIF YTD</div><div class="number" id="ytdSIF">₹0</div></div>
-<div class="card"><div class="small">PMS YTD</div><div class="number" id="ytdPMS">₹0</div></div>
-<div class="card"><div class="small">AIF YTD</div><div class="number" id="ytdAIF">₹0</div></div>
-<div class="card"><div class="small">OTHER YTD</div><div class="number" id="ytdOther">₹0</div></div>
-<div class="card"><div class="small">MONTHLY TARGET</div><div class="number" id="monthlyTarget">₹0</div></div>
-<div class="card"><div class="small">MTD ACHIEVEMENT</div><div class="number" id="achievement">0%</div></div>
+  <div class="card kpi-card dark"><div class="small">TOTAL BUSINESS</div><div class="number" id="mtd">₹0</div></div>
+  <div class="card kpi-card green"><div class="small">INSURANCE</div><div class="number" id="mtdInsurance">₹0</div></div>
+  <div class="card kpi-card primary"><div class="small">MUTUAL FUND</div><div class="number" id="mtdMF">₹0</div></div>
+  <div class="card kpi-card purple"><div class="small">SIF</div><div class="number" id="mtdSIF">₹0</div></div>
+  <div class="card kpi-card orange"><div class="small">PMS</div><div class="number" id="mtdPMS">₹0</div></div>
+  <div class="card kpi-card"><div class="small">AIF</div><div class="number" id="mtdAIF">₹0</div></div>
+  <div class="card kpi-card"><div class="small">OTHER</div><div class="number" id="mtdOther">₹0</div></div>
 </div>
-
-<div class="panel">
-<h2>Employee Summary</h2>
+<div class="section-kicker">Financial year performance · Year to date</div>
 <div class="cards">
-<div><div class="small">TOTAL RM</div><div class="number" id="rmCount">0</div></div>
-<div><div class="small">TOTAL ISP</div><div class="number" id="ispCount">0</div></div>
-<div><div class="small">TOTAL POS</div><div class="number" id="posCount">0</div></div>
+  <div class="card kpi-card dark"><div class="small">TOTAL YTD BUSINESS</div><div class="number" id="ytd">₹0</div></div>
+  <div class="card kpi-card green"><div class="small">INSURANCE YTD</div><div class="number" id="ytdInsurance">₹0</div></div>
+  <div class="card kpi-card primary"><div class="small">MUTUAL FUND YTD</div><div class="number" id="ytdMF">₹0</div></div>
+  <div class="card kpi-card purple"><div class="small">SIF YTD</div><div class="number" id="ytdSIF">₹0</div></div>
+  <div class="card kpi-card orange"><div class="small">PMS YTD</div><div class="number" id="ytdPMS">₹0</div></div>
+  <div class="card kpi-card"><div class="small">AIF YTD</div><div class="number" id="ytdAIF">₹0</div></div>
+  <div class="card kpi-card"><div class="small">OTHER YTD</div><div class="number" id="ytdOther">₹0</div></div>
 </div>
+<div class="section-kicker">Targets & team strength</div>
+<div class="cards">
+  <div class="card kpi-card primary"><div class="small">MONTHLY TARGET</div><div class="number" id="monthlyTarget">₹0</div></div>
+  <div class="card kpi-card green"><div class="small">MTD ACHIEVEMENT</div><div class="number" id="achievement">0%</div></div>
+  <div class="card panel">
+    <div class="small" style="margin-bottom:12px">EMPLOYEE SUMMARY</div>
+    <div class="employee-stat-grid">
+      <div class="employee-stat"><div class="small">TOTAL RM</div><div class="number" id="rmCount">0</div></div>
+      <div class="employee-stat"><div class="small">TOTAL ISP</div><div class="number" id="ispCount">0</div></div>
+      <div class="employee-stat"><div class="small">TOTAL POS</div><div class="number" id="posCount">0</div></div>
+    </div>
+  </div>
 </div>
-<div class="panel">
-<h2>Product-wise MTD Business</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>Product</th><th>MTD Business</th></tr></thead>
-<tbody id="productSummary"></tbody>
-</table></div>
-</div>
-<div class="panel">
-<h2>Recent Business Entries</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>Date</th><th>Employee</th><th>Role</th><th>Product</th><th>Amount</th></tr></thead>
-<tbody id="recentEntries"></tbody>
-</table></div>
+<div class="dashboard-lower">
+  <div class="panel">
+    <div class="panel-heading"><h2>Product-wise MTD Business</h2><span class="small">Current month</span></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Product</th><th>MTD Business</th></tr></thead>
+      <tbody id="productSummary"></tbody>
+    </table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-heading"><h2>Recent Business Entries</h2><span class="small">Latest 10 records</span></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Date</th><th>Employee</th><th>Role</th><th>Product</th><th>Amount</th></tr></thead>
+      <tbody id="recentEntries"></tbody>
+    </table></div>
+  </div>
 </div>
 </section>
 
