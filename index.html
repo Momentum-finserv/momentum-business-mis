@@ -924,18 +924,21 @@ function downloadPDF(){
   </body>
   </html>`;
 
-  let w = window.open('', '_blank');
+ let w = window.open('', '_blank');
 
-  if (!w) {
+if (!w) {
     alert('Please allow pop-ups for this website.');
     return;
-  }
+}
 
-  w.document.write(html);
-  w.document.close();
-  w.onload = function() {
+w.onload = function() {
+    w.focus();
     w.print();
-  };
+};
+
+w.document.open();
+w.document.write(html);
+w.document.close();
 }
 
   function renderDailyEntries(){
