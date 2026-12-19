@@ -740,10 +740,10 @@ function getFiltered(){
 let from=document.getElementById('fromDate').value;
 let to=document.getElementById('toDate').value;
 let emp=document.getElementById('reportEmployee').value;
-let role=document.getElementById('reportRole').value;
+let product=document.getElementById('reportProduct').value;
 return business.filter(b=>{
 let e=employees.find(x=>x.id===b.employee);
-return (!from||b.date>=from)&&(!to||b.date<=to)&&(!emp||(emp==='000'?(!b.employee||b.employee==='000'||b.employee==='0'||b.employee==='DIRECT'):b.employee===emp))&&(!role||(role==='Direct'?(!b.employee||b.employee==='000'||b.employee==='0'||b.employee==='DIRECT'):(e&&e.role===role)));
+return (!from||b.date>=from)&&(!to||b.date<=to)&&(!emp||(emp==='000'?(!b.employee||b.employee==='000'||b.employee==='0'||b.employee==='DIRECT'):b.employee===emp))&&(!role||(role==='Direct'?(!b.employee||b.employee==='000'||b.employee==='0'||b.employee==='DIRECT'):(e&&e.role===role)))&&(!product||b.product===product);
 }).sort((a,b)=>b.date.localeCompare(a.date));
 }
 function editBusiness(index){
