@@ -740,10 +740,12 @@ function getFiltered(){
 let from=document.getElementById('fromDate').value;
 let to=document.getElementById('toDate').value;
 let emp=document.getElementById('reportEmployee').value;
+let role=document.getElementById('reportRole').value;
 let product=document.getElementById('reportProduct').value;
 return business.filter(b=>{
-let e=employees.find(x=>x.id===b.employee);
-return (!from||b.date>=from)&&(!to||b.date<=to)&&(!emp||(emp==='000'?(!b.employee||b.employee==='000'||b.employee==='0'||b.employee==='DIRECT'):b.employee===emp))&&(!role||(role==='Direct'?(!b.employee||b.employee==='000'||b.employee==='0'||b.employee==='DIRECT'):(e&&e.role===role)))&&(!product||b.product===product);
+let e=employees.find(x=>String(x.id)===String(b.employee));
+let isDirect=!b.employee||b.employee==='000'||b.employee==='0'||b.employee==='DIRECT';
+return (!from||b.date>=from)&&(!to||b.date<=to)&&(!emp||(emp==='000'?isDirect:String(b.employee)===emp))&&(!role||(role==='Direct'?isDirect:(e&&e.role===role)))&&(!product||b.product===product);
 }).sort((a,b)=>b.date.localeCompare(a.date));
 }
 function editBusiness(index){
@@ -924,7 +926,7 @@ function downloadPDF(){
   </body>
   </html>`;
 
- llet w = window.open('', '_blank');
+ let w = window.open('', '_blank');
 
 if (!w) {
   alert('Please allow pop-ups for this website.');
@@ -939,10 +941,6 @@ setTimeout(function() {
   w.focus();
   w.print();
 }, 1000);
-
-w.document.open();
-w.document.write(html);
-w.document.close();
 }
 
   function renderDailyEntries(){
@@ -1140,6 +1138,1249 @@ function saveCommission(){
   let employeeId=document.getElementById('commEmployee').value;
   let role=document.getElementById('commRole').value;
   let product=document.getElementById('commProduct').value;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Momentum Business MIS</title>
+<style>
+:root{--navy:#10284b;--blue:#1765bb;--ink:#20324b;--muted:#718096;--line:#e6edf5;--bg:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#10284b,#1b4778);color:white;padding:25px max(22px,calc((100% - 1320px)/2));box-shadow:0 4px 18px #10284b20}
+header h1{font-size:23px;letter-spacing:.25px;margin:0;font-weight:750}
+header p{margin:7px 0 0;color:#d1deef;font-size:14px}
+main{max-width:1360px;margin:auto;padding:22px}
+nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:22px;padding:11px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 20px #1b365610;position:sticky;top:8px;z-index:5}
+nav button{width:auto;background:#f0f4fa;color:#38516f;padding:10px 14px;font-size:13px}
+button{padding:11px 16px;border:0;border-radius:8px;background:var(--blue);color:white;cursor:pointer;font-weight:700;transition:transform .15s,opacity .15s}
+button:hover{opacity:.92;transform:translateY(-1px)}
+nav button.active{background:var(--navy);color:white;box-shadow:0 3px 8px #10284b25}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:19px;margin-bottom:18px;box-shadow:0 5px 18px #1b365608}
+.cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.small{color:var(--muted);font-size:12px;letter-spacing:.35px;font-weight:650}
+.number{font-size:15px;color:var(--blue);font-weight:750;margin-top:9px;letter-spacing:-.3px;white-space:nowrap}
+h2{font-size:18px;margin:0 0 17px;color:#203653}
+h3{font-size:16px}
+input,select{width:100%;padding:11px 12px;border:1px solid #d5deea;border-radius:8px;margin:6px 0 13px;font-size:14px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #b9d7fa;border-color:#6ba5e8}
+label{font-size:13px;font-weight:700;color:#40536d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:12px;border-bottom:1px solid #e9eef5;text-align:left;font-size:13px}
+th{background:#f2f6fb;color:#40536d;font-size:12px;text-transform:uppercase;letter-spacing:.35px}
+tbody tr:hover{background:#f8fbff}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+.danger{background:#c0392b}.secondary{background:#52657d}.hidden{display:none}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.notice{font-size:13px;color:var(--muted);margin-top:12px}
+/* Dashboard presentation */
+.dashboard-intro{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:2px 0 18px}
+.dashboard-intro h2{font-size:22px;margin:0 0 5px}.dashboard-intro p{margin:0;color:var(--muted);font-size:13px}
+.section-kicker{font-size:11px;color:#7a8aa0;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;margin:25px 0 11px}
+.kpi-card{position:relative;overflow:hidden;min-height:112px;padding:17px 18px;border-top:3px solid #c9d8eb}
+.kpi-card:after{content:"";position:absolute;width:76px;height:76px;border-radius:50%;right:-28px;bottom:-38px;background:#edf4fc}
+.kpi-card.primary{border-top-color:#1765bb}.kpi-card.primary .number{color:#1765bb}
+.kpi-card.green{border-top-color:#1b9a70}.kpi-card.green .number{color:#16835f}
+.kpi-card.purple{border-top-color:#8064c8}.kpi-card.purple .number{color:#7055b7}
+.kpi-card.orange{border-top-color:#d68a2c}.kpi-card.orange .number{color:#bd741e}
+.kpi-card.dark{background:#132f55;color:#fff;border:0}.kpi-card.dark .small{color:#c4d5e9}.kpi-card.dark .number{color:#fff}.kpi-card.dark:after{background:#ffffff12}
+.dashboard-lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.employee-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.employee-stat{background:#f6f9fd;border:1px solid var(--line);border-radius:11px;padding:15px}
+.employee-stat .number{font-size:24px}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.panel-heading h2{margin:0}
+@media(max-width:800px){.dashboard-lower{grid-template-columns:1fr}}
+@media(max-width:600px){main{padding:12px}header{padding:18px}header h1{font-size:18px}nav{position:static;padding:9px}nav button{flex:1 1 auto}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card,.panel{padding:14px}.number{font-size:20px}.employee-stat-grid{gap:7px}.employee-stat{padding:10px}.dashboard-intro h2{font-size:20px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>MOMENTUM FINANCIAL SERVICES IMF LLP</h1>
+<p>Business MIS & Performance Dashboard</p>
+</header>
+
+<section id="authGate" style="max-width:430px;margin:28px auto;padding:22px;background:#fff;border-radius:12px;box-shadow:0 2px 12px #00000012">
+  <h2>Secure Login</h2>
+  <p class="small">Sign in to access Momentum Business MIS.</p>
+  <form id="loginForm">
+    <label>Email</label><input id="loginEmail" type="email" required autocomplete="username" placeholder="Registered email">
+    <label>Password</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Password">
+    <button type="submit">Sign In</button>
+    <button type="button" id="forgotPasswordBtn" class="secondary" style="margin-left:8px">Forgot Password?</button>
+    <p id="loginMessage" class="notice" role="status"></p>
+  </form>
+  <form id="resetPasswordForm" class="hidden">
+    <h3>Set New Password</h3>
+    <label>New Password</label><input id="newPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Enter new password (minimum 8 characters)">
+    <label>Confirm New Password</label><input id="confirmNewPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Confirm new password">
+    <button type="submit">Update Password</button>
+    <p id="resetPasswordMessage" class="notice" role="status"></p>
+  </form>
+</section>
+<main id="appMain" class="hidden">
+<nav>
+<button class="active" onclick="showTab('dashboard',this)">Dashboard</button>
+<button onclick="showTab('employees',this)">Employee Master</button>
+<button onclick="showTab('entry',this)">Daily Entry</button>
+<button onclick="showTab('targets',this)">Targets</button>
+<button onclick="showTab('reports',this)">Reports</button>
+  <button onclick="showTab('commission',this)">Commission Management</button>
+  <span style="margin-left:auto;display:flex;align-items:center;gap:8px">
+    <span id="userRoleLabel" class="small"></span>
+    <button type="button" class="secondary" onclick="signOutMIS()">Sign Out</button>
+  </span>
+</nav>
+
+<section id="dashboard">
+<div class="dashboard-intro">
+  <div><h2>Business Overview</h2><p>Momentum Financial Services · Live performance snapshot</p></div>
+  <div class="small">MTD = Current Month &nbsp; | &nbsp; YTD = Current Financial Year</div>
+</div>
+<div class="section-kicker">Business at a glance · Month to date</div>
+<div class="cards">
+  <div class="card kpi-card dark"><div class="small">TOTAL BUSINESS</div><div class="number" id="mtd">₹0</div></div>
+  <div class="card kpi-card green"><div class="small">INSURANCE</div><div class="number" id="mtdInsurance">₹0</div></div>
+  <div class="card kpi-card primary"><div class="small">MUTUAL FUND</div><div class="number" id="mtdMF">₹0</div></div>
+  <div class="card kpi-card purple"><div class="small">SIF</div><div class="number" id="mtdSIF">₹0</div></div>
+  <div class="card kpi-card orange"><div class="small">PMS</div><div class="number" id="mtdPMS">₹0</div></div>
+  <div class="card kpi-card"><div class="small">AIF</div><div class="number" id="mtdAIF">₹0</div></div>
+  <div class="card kpi-card"><div class="small">OTHER</div><div class="number" id="mtdOther">₹0</div></div>
+</div>
+<div class="section-kicker">Financial year performance · Year to date</div>
+<div class="cards">
+  <div class="card kpi-card dark"><div class="small">TOTAL YTD BUSINESS</div><div class="number" id="ytd">₹0</div></div>
+  <div class="card kpi-card green"><div class="small">INSURANCE YTD</div><div class="number" id="ytdInsurance">₹0</div></div>
+  <div class="card kpi-card primary"><div class="small">MUTUAL FUND YTD</div><div class="number" id="ytdMF">₹0</div></div>
+  <div class="card kpi-card purple"><div class="small">SIF YTD</div><div class="number" id="ytdSIF">₹0</div></div>
+  <div class="card kpi-card orange"><div class="small">PMS YTD</div><div class="number" id="ytdPMS">₹0</div></div>
+  <div class="card kpi-card"><div class="small">AIF YTD</div><div class="number" id="ytdAIF">₹0</div></div>
+  <div class="card kpi-card"><div class="small">OTHER YTD</div><div class="number" id="ytdOther">₹0</div></div>
+</div>
+<div class="section-kicker">Targets & team strength</div>
+<div class="cards">
+  <div class="card kpi-card primary"><div class="small">MONTHLY TARGET</div><div class="number" id="monthlyTarget">₹0</div></div>
+  <div class="card kpi-card green"><div class="small">MTD ACHIEVEMENT</div><div class="number" id="achievement">0%</div></div>
+  <div class="card panel">
+    <div class="small" style="margin-bottom:12px">EMPLOYEE SUMMARY</div>
+    <div class="employee-stat-grid">
+      <div class="employee-stat"><div class="small">TOTAL RM</div><div class="number" id="rmCount">0</div></div>
+      <div class="employee-stat"><div class="small">TOTAL ISP</div><div class="number" id="ispCount">0</div></div>
+      <div class="employee-stat"><div class="small">TOTAL POS</div><div class="number" id="posCount">0</div></div>
+    </div>
+  </div>
+</div>
+<div class="dashboard-lower">
+  <div class="panel">
+    <div class="panel-heading"><h2>Product-wise MTD Business</h2><span class="small">Current month</span></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Product</th><th>MTD Business</th></tr></thead>
+      <tbody id="productSummary"></tbody>
+    </table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-heading"><h2>Recent Business Entries</h2><span class="small">Latest 10 records</span></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Date</th><th>Employee</th><th>Role</th><th>Product</th><th>Amount</th></tr></thead>
+      <tbody id="recentEntries"></tbody>
+    </table></div>
+  </div>
+</div>
+</section>
+
+<section id="employees" class="hidden">
+<div class="panel">
+<h2>Employee Master – Add New Employee</h2>
+<form id="employeeForm">
+<div class="grid">
+<div><label>Employee Code</label><input id="empCode" required placeholder="Example: ISP001"></div>
+<div><label>Employee Name</label><input id="empName" required placeholder="Full Name"></div>
+<div><label>Designation / Category</label>
+<select id="empRole"><option value="RM">RM – Relationship Manager</option><option value="ISP">ISP – Insurance Sales Person</option><option value="POS">POS – Point of Sales Person</option></select></div>
+<div><label>Branch / Location</label><input id="empBranch" placeholder="Noida / Gorakhpur / Meerut"></div>
+<div><label>Mobile Number</label><input id="empMobile" type="tel" placeholder="Mobile Number"></div>
+<div><label>Reporting Manager</label><input id="empManager" placeholder="RM / Manager Name"></div>
+</div>
+<button type="submit">Save Employee</button>
+</form>
+</div>
+<div class="panel">
+<h2>Employee List</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Code</th><th>Name</th><th>Role</th><th>Branch</th><th>Mobile</th><th>Reporting Manager</th><th>Action</th></tr></thead>
+<tbody id="employeeList"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="entry" class="hidden">
+<div class="panel">
+<h2>Daily Business Entry</h2>
+<form id="businessForm">
+<div class="grid">
+<div><label>Business Date</label><input type="date" id="bizDate" required></div>
+<div>
+<label>Business Type</label>
+<select id="bizType">
+<option value="Employee">Employee Business</option>
+<option value="Direct">Direct Business</option>
+</select>
+</div>
+<div>
+<label>Employee</label>
+<select id="bizEmployee"><option value="">Select Employee</option></select>
+</div>
+<div><label>Product Category</label>
+<select id="bizProduct">
+<option>Life Insurance</option>
+<option>Health Insurance</option>
+<option>General Insurance</option>
+<option>Mutual Fund</option>
+<option>SIF</option>
+<option>PMS</option>
+<option>AIF</option>
+<option>Other</option>
+</select></div>
+  <div id="mfTypeWrap" style="display:none;">
+<label>Mutual Fund Type</label>
+<select id="mfType">
+<option value="">Select SIP / Lumpsum</option>
+<option value="SIP">SIP</option>
+<option value="Lumpsum">Lumpsum</option>
+</select>
+</div>
+<div><label>Client / Policy Reference</label><input id="bizClient" placeholder="Client or Policy Number"></div>
+<div><label>Business Amount (₹)</label><input type="number" id="bizAmount" min="0" step="0.01" required placeholder="Enter Amount"></div>
+<div><label>Business Status</label><select id="bizStatus"><option>Login</option><option>Issued</option><option>Pending</option><option>Rejected</option></select></div>
+</div>
+<button type="submit">Save Business Entry</button>
+</form>
+<p class="notice">Note: This is a basic MIS entry system. Enter only verified business figures.</p>
+  <hr>
+<h2>Recent Business Entries</h2>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Business Type</th>
+<th>Employee</th>
+<th>Product</th>
+<th>Client / Policy</th>
+<th>Status</th>
+<th>Amount</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="dailyEntryList"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="targets" class="hidden">
+<div class="panel">
+<h2>Employee Monthly Target</h2>
+<form id="targetForm">
+<div class="grid">
+<div><label>Month</label><input type="month" id="targetMonth" required></div>
+<div><label>Employee</label><select id="targetEmployee" required><option value="">Select Employee</option></select></div>
+<div><label>Monthly Target (₹)</label><input type="number" id="targetAmount" min="0" required></div>
+</div>
+<button type="submit">Save Target</button>
+</form>
+</div>
+<div class="panel">
+<h2>Target vs Achievement</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Month</th><th>Employee</th><th>Role</th><th>Target</th><th>Achievement</th><th>Achievement %</th></tr></thead>
+<tbody id="targetList"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="reports" class="hidden">
+<div class="panel">
+<h2>Business Reports</h2>
+<div class="grid">
+<div><label>From Date</label><input type="date" id="fromDate"></div>
+<div><label>To Date</label><input type="date" id="toDate"></div>
+<div><label>Employee</label><select id="reportEmployee"><option value="">All Employees</option></select></div>
+<select id="reportRole"><option value="">All Roles</option><option>RM</option><option>ISP</option><option>POS</option><option>Direct</option></select>
+<div>
+<label>Product Category</label>
+<select id="reportProduct">
+<option value="">All Categories</option>
+<option>Life Insurance</option>
+<option>Health Insurance</option>
+<option>General Insurance</option>
+<option>Mutual Fund</option>
+<option>SIF</option>
+<option>PMS</option>
+<option>AIF</option>
+<option>Other</option>
+</select>
+</div></div>
+<div class="actions">
+<button onclick="renderReport()">Apply Filter</button>
+<button class="secondary" onclick="downloadCSV()">Download CSV</button>
+  <button class="secondary" onclick="downloadPDF()">Download PDF</button>
+</div>
+<p id="reportTotal" class="number">Total: ₹0</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Date</th><th>Employee</th><th>Role</th><th>Product</th><th>Client</th><th>Status</th><th>Amount</th><th>Action</th></tr></thead>
+<tbody id="reportList"></tbody>
+</table></div>
+</div>
+  </section>
+<section id="commission" class="hidden">
+  <div class="panel">
+    <h2>Commission Management</h2>
+    <p>Commission Entry</p>
+
+    <div class="grid">
+      <div>
+        <label>Name / Employee</label>
+        <select id="commEmployee">
+          <option value="">Select Employee</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Role</label>
+        <select id="commRole">
+          <option>ISP</option>
+          <option>POS</option>
+          <option>SM</option>
+          <option>Direct</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Product Category</label>
+        <select id="commProduct">
+          <option>Life Insurance</option>
+          <option>Health Insurance</option>
+          <option>General Insurance</option>
+          <option>Mutual Fund</option>
+          <option>SIF</option>
+          <option>PMS</option>
+          <option>AIF</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Business Amount (₹)</label>
+        <input type="number" id="commBusiness" min="0">
+      </div>
+
+      <div>
+        <label>Commission Percentage (%)</label>
+        <input type="number" id="commPercent" min="0" step="0.01">
+      </div>
+
+      <div>
+        <label>Commission Amount (₹) - Manual</label>
+        <input type="number" id="commManual" min="0">
+      </div>
+
+      <div>
+        <label>Payment Status</label>
+        <select id="commStatus">
+          <option>Payable</option>
+          <option>Paid</option>
+          <option>Pending</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Payment Date</label>
+        <input type="date" id="commPaymentDate">
+      </div>
+    </div>
+
+    <button onclick="saveCommission()">Save Commission</button>
+    <h3>Commission Records</h3>
+    <p id="commissionTotal" class="number">Total: ₹0</p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th><th>Role</th><th>Product</th>
+            <th>Business</th><th>Commission</th><th>Status</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="commissionList"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://byatglcecowopuobphft.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_FaHqXlzwY3O3KcnzzFylrw_kcw5-qm-';
+
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+const getData = key => JSON.parse(localStorage.getItem(key)||'[]');
+let currentUser = null;
+let passwordRecoveryMode = false;
+const ADMIN_UID = '1132258c-afa2-4ad1-81a2-4086faa603cb';
+const TABLES = {momentum_employees:'employees',momentum_business:'business_entries',momentum_targets:'monthly_targets',momentum_commissions:'commission_records'};
+let cloudReady = false;
+let employees=[], business=[], targets=[];
+
+function rowToApp(table,row){
+  let raw=row.raw_data;
+  if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch(_){raw={}}}
+  raw=raw&&typeof raw==='object'?raw:{};
+  if(table==='employees') return {...raw,id:String(row.id??raw.id??''),code:String(raw.code??row.code??''),name:raw.name??row.name??'',role:raw.role??row.role??'',branch:raw.branch??raw.location??row.location??'',mobile:raw.mobile??'',manager:raw.manager??''};
+  if(table==='business_entries') return {...raw,id:String(row.id??raw.id??''),date:raw.date??row.entry_date??'',bizType:raw.bizType??((raw.employee??row.employee)?'Employee':'Direct'),employee:raw.employee??row.employee??'',client:raw.client??row.client??'',product:raw.product??row.product??'',amount:Number(raw.amount??row.amount??0),status:raw.status??row.status??'Login'};
+  if(table==='monthly_targets') return {...raw,id:String(row.id??raw.id??''),employee:String(raw.employee??row.employee??''),month:raw.month??row.month??'',amount:Number(raw.amount??row.amount??0)};
+  return {...raw,id:String(row.id??raw.id??''),name:raw.name??row.name??'',employee:raw.employee??row.employee??'',role:raw.role??row.role??'',product:raw.product??row.product??'',business:Number(raw.business??row.business??0),percent:Number(raw.percent??row.percent??0),commission:Number(raw.commission??row.commission??0),status:raw.status??row.status??'',paymentDate:raw.paymentDate??row.payment_date??''};
+}
+function appToRow(key,item){
+  const raw_data=item;
+  if(key==='momentum_employees') return {id:String(item.id),name:item.name||'',role:item.role||'',code:String(item.code||''),location:item.branch||'',raw_data};
+  if(key==='momentum_business') return {id:String(item.id),entry_date:item.date||null,employee:item.employee||null,client:item.client||'',product:item.product||'',amount:Number(item.amount||0),status:item.status||'',raw_data};
+  if(key==='momentum_targets') return {id:String(item.id),employee:String(item.employee||''),month:item.month||'',amount:Number(item.amount||0),raw_data};
+  return {id:String(item.id),name:item.name||'',employee:item.employee||'',role:item.role||'',product:item.product||'',business:Number(item.business||0),percent:Number(item.percent||0),commission:Number(item.commission||0),status:item.status||'',payment_date:item.paymentDate||null,raw_data};
+}
+async function saveData(key,data){
+  if(currentUser&&currentUser.id!==ADMIN_UID){alert('View Only access: changes are not permitted.');return;}
+  localStorage.setItem(key,JSON.stringify(data));
+  if(!cloudReady||!currentUser||!TABLES[key]) return;
+  const table=TABLES[key], rows=data.map(item=>appToRow(key,item));
+  // Safety: save/update only. Never delete cloud rows as a side effect of saving an array.
+  if(rows.length){
+    const {error}=await supabaseClient.from(table).upsert(rows,{onConflict:'id'});
+    if(error){console.error(error);alert('Cloud save failed: '+error.message);}
+  }
+}
+async function deleteCloudRecord(key,id){
+  if(!cloudReady||!currentUser||currentUser.id!==ADMIN_UID||!TABLES[key]) return;
+  const {error}=await supabaseClient.from(TABLES[key]).delete().eq('id',String(id));
+  if(error){console.error(error);alert('Cloud delete failed: '+error.message);}
+}
+async function loadCloudData(){
+  const specs=[['momentum_employees','employees'],['momentum_business','business_entries'],['momentum_targets','monthly_targets'],['momentum_commissions','commission_records']];
+  const loaded={};
+  for(const [key,table] of specs){
+    const {data,error}=await supabaseClient.from(table).select('*');
+    if(error) throw error;
+    const cloudRows=(data||[]).map(row=>rowToApp(table,row));
+    // Keep browser-only records not yet present in Supabase, but never replace a cloud record.
+    const localRows=currentUser && currentUser.id===ADMIN_UID ? getData(key) : [];
+    const byId=new Map(cloudRows.map(item=>[String(item.id),item]));
+    for(const item of localRows){ if(!byId.has(String(item.id))) byId.set(String(item.id),item); }
+    loaded[key]=Array.from(byId.values());
+    localStorage.setItem(key,JSON.stringify(loaded[key]));
+    if(currentUser && currentUser.id===ADMIN_UID && loaded[key].length!==cloudRows.length){
+      // Upload only the merged records; no existing cloud rows are deleted here.
+      const mergedRows=loaded[key].filter(item=>!cloudRows.some(row=>String(row.id)===String(item.id)));
+      if(mergedRows.length){
+        const {error:mergeError}=await supabaseClient.from(table).upsert(mergedRows.map(item=>appToRow(key,item)),{onConflict:'id'});
+        if(mergeError) throw mergeError;
+      }
+    }
+  }
+  employees=loaded.momentum_employees; business=loaded.momentum_business; targets=loaded.momentum_targets;
+}
+async function signOutMIS(){await supabaseClient.auth.signOut();location.reload();}
+async function initMISAuth(){
+  const gate=document.getElementById('authGate'),app=document.getElementById('appMain'),msg=document.getElementById('loginMessage');
+  const {data:{session}}=await supabaseClient.auth.getSession();
+  if(passwordRecoveryMode){gate.classList.remove('hidden');app.classList.add('hidden');document.getElementById('loginForm').classList.add('hidden');document.getElementById('resetPasswordForm').classList.remove('hidden');return;}
+  if(!session){gate.classList.remove('hidden');app.classList.add('hidden');return;}
+  currentUser=session.user;
+  try{
+    await loadCloudData(); cloudReady=true;
+    gate.classList.add('hidden');app.classList.remove('hidden');
+    const isAdmin=currentUser.id===ADMIN_UID;
+    document.getElementById('userRoleLabel').textContent=isAdmin?'ADMIN':'VIEW ONLY';
+    if(!isAdmin){
+      document.querySelectorAll('#appMain input,#appMain select,#appMain section button').forEach(el=>el.disabled=true);
+      const backupBox=document.getElementById('restoreBackupBox'); if(backupBox) backupBox.style.display='none';
+    }
+    refresh();renderCommission();
+  }catch(err){
+    gate.classList.remove('hidden');app.classList.add('hidden');msg.textContent='Cloud data could not be loaded: '+err.message;
+    await supabaseClient.auth.signOut();
+  }
+}
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const msg=document.getElementById('loginMessage');msg.textContent='Signing in...';
+  const {error}=await supabaseClient.auth.signInWithPassword({email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value});
+  if(error){msg.textContent=error.message;return;} await initMISAuth();
+});
+
+// Password recovery is available to every authenticated MIS user.
+document.getElementById('forgotPasswordBtn').addEventListener('click',async()=>{
+  const email=document.getElementById('loginEmail').value.trim();
+  const msg=document.getElementById('loginMessage');
+  if(!email){msg.textContent='Please enter your registered email address first.';document.getElementById('loginEmail').focus();return;}
+  msg.textContent='Sending password reset link...';
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});
+  msg.textContent=error?('Could not send reset link: '+error.message):'If this email is registered, a password reset link has been sent. Please check your inbox and spam folder.';
+});
+
+supabaseClient.auth.onAuthStateChange((event)=>{
+  if(event==='PASSWORD_RECOVERY'){
+    passwordRecoveryMode=true;
+    document.getElementById('authGate').classList.remove('hidden');
+    document.getElementById('appMain').classList.add('hidden');
+    document.getElementById('loginForm').classList.add('hidden');
+    document.getElementById('resetPasswordForm').classList.remove('hidden');
+    document.getElementById('loginMessage').textContent='';
+  }
+});
+
+document.getElementById('resetPasswordForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const password=document.getElementById('newPassword').value;
+  const confirmPassword=document.getElementById('confirmNewPassword').value;
+  const msg=document.getElementById('resetPasswordMessage');
+  if(password.length<8){msg.textContent='Password must be at least 8 characters.';return;}
+  if(password!==confirmPassword){msg.textContent='Passwords do not match.';return;}
+  msg.textContent='Updating password...';
+  const {error}=await supabaseClient.auth.updateUser({password});
+  if(error){msg.textContent='Password update failed: '+error.message;return;}
+  await supabaseClient.auth.signOut();
+  passwordRecoveryMode=false;
+  document.getElementById('resetPasswordForm').classList.add('hidden');
+  document.getElementById('loginForm').classList.remove('hidden');
+  document.getElementById('loginPassword').value='';
+  msg.textContent='';
+  document.getElementById('loginMessage').textContent='Password updated successfully. Please sign in with your new password.';
+});
+
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function showTab(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+refresh();
+}
+
+function employeeName(id){
+if(!id) return 'Direct Business';
+let e=employees.find(x=>x.id===id);
+return e?e.name:'Unknown';
+}
+function employeeRole(id){
+if(!id) return 'Direct';
+let e=employees.find(x=>x.id===id);
+return e?e.role:'-';
+}
+
+
+function refreshDropdowns(){
+let opts=employees.map(e=>`<option value="${e.id}">${e.code} - ${e.name} (${e.role})</option>`).join('');
+['bizEmployee','targetEmployee','commEmployee'].forEach(id=>{
+let old=document.getElementById(id).value;
+document.getElementById(id).innerHTML='<option value="">Select Employee</option>'+opts;
+document.getElementById(id).value=old;
+});
+let old=document.getElementById('reportEmployee').value;
+document.getElementById('reportEmployee').innerHTML='<option value="">All Employees</option>'+opts;
+document.getElementById('reportEmployee').value=old;
+}
+
+function renderReport(){
+  let fromDate=document.getElementById('fromDate').value;
+  let toDate=document.getElementById('toDate').value;
+  let empFilter=document.getElementById('reportEmployee').value;
+  let roleFilter=document.getElementById('reportRole').value;
+let productFilter=document.getElementById('reportProduct').value;
+  let filtered=business.filter(b=>{
+    if(fromDate && b.date<fromDate) return false;
+    if(toDate && b.date>toDate) return false;
+   if(empFilter && (b.employee||'000')!==empFilter) return false;
+
+    let role=employeeRole(b.employee);
+    if(roleFilter && role!==roleFilter) return false;
+
+    if(productFilter && b.product!==productFilter) return false;
+    return true;
+  });
+
+  let total=filtered
+    .filter(b=>b.status!=='Rejected')
+    .reduce((sum,b)=>sum+Number(b.amount||0),0);
+
+  document.getElementById('reportTotal').textContent='Total: '+money(total);
+
+ document.getElementById('reportList').innerHTML=[...filtered].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(b=>`
+    <tr>
+      <td>${b.date||''}</td>
+      <td>${employeeName(b.employee)}</td>
+      <td>${employeeRole(b.employee)}</td>
+      <td>${b.product||''}</td>
+      <td>${b.client||''}</td>
+      <td>${b.status||''}</td>
+      <td>${money(b.amount)}</td>
+      <td><button onclick="editBusiness('${b.id}')">Edit</button></td>
+    </tr>`
+   ).join('');
+}
+
+  
+function renderEmployees(){
+document.getElementById('employeeList').innerHTML=employees.map(e=>`
+<tr><td>${e.code}</td><td>${e.name}</td><td>${e.role}</td><td>${e.branch}</td><td>${e.mobile}</td><td>${e.manager}</td>
+<td><button class="danger" onclick="deleteEmployee('${e.id}')">Delete</button></td></tr>`).join('');
+}
+function deleteEmployee(id){
+if(!confirm('Delete this employee?'))return;
+employees=employees.filter(e=>String(e.id)!==String(id));
+deleteCloudRecord('momentum_employees',id);
+saveData('momentum_employees',employees);
+refresh();
+}
+document.getElementById('employeeForm').addEventListener('submit',e=>{
+e.preventDefault();
+let code=document.getElementById('empCode').value.trim();
+if(employees.some(x=>x.code.toLowerCase()===code.toLowerCase())){
+alert('Employee Code already exists');return;
+}
+employees.push({
+id:Date.now().toString(),code,
+name:document.getElementById('empName').value.trim(),
+role:document.getElementById('empRole').value,
+branch:document.getElementById('empBranch').value.trim(),
+mobile:document.getElementById('empMobile').value.trim(),
+manager:document.getElementById('empManager').value.trim()
+});
+saveData('momentum_employees',employees);
+e.target.reset();refresh();
+alert('Employee saved successfully');
+});
+document.getElementById('businessForm').addEventListener('submit',e=>{
+    e.preventDefault();
+
+    let bizType=document.getElementById('bizType').value;
+    let emp=document.getElementById('bizEmployee').value;
+
+    if(bizType==='Employee' && !emp){
+        alert('Please select an employee');
+        return;
+    }
+
+    business.push({
+        id:Date.now().toString(),
+     
+        date:document.getElementById('bizDate').value,
+        bizType:bizType,
+        employee:bizType==='Direct'?'':emp,
+        product:document.getElementById('bizProduct').value,
+      mfType:document.getElementById('bizProduct').value==='Mutual Fund'?document.getElementById('mfType').value:'',
+        client:document.getElementById('bizClient').value.trim(),
+        amount:Number(document.getElementById('bizAmount').value),
+        status:document.getElementById('bizStatus').value
+    });
+
+    saveData('momentum_business',business);
+    e.target.reset();
+
+    document.getElementById('bizDate').value=new Date().toISOString().slice(0,10);
+    refresh();
+    alert('Business entry saved successfully');
+});
+  document.getElementById('bizProduct').addEventListener('change', function(){
+  const isMF = this.value === 'Mutual Fund';
+  document.getElementById('mfTypeWrap').style.display = isMF ? 'block' : 'none';
+  document.getElementById('mfType').required = isMF;
+  if (!isMF) document.getElementById('mfType').value = '';
+});
+document.getElementById('targetForm').addEventListener('submit',e=>{
+e.preventDefault();
+let month=document.getElementById('targetMonth').value;
+let employee=document.getElementById('targetEmployee').value;
+let amount=Number(document.getElementById('targetAmount').value);
+if(!employee){alert('Select an employee');return;}
+let existing=targets.find(t=>t.month===month&&t.employee===employee);
+if(existing)existing.amount=amount;
+else targets.push({id:Date.now().toString(),month,employee,amount});
+saveData('momentum_targets',targets);
+e.target.reset();refresh();
+alert('Target saved successfully');
+});
+function renderDashboard(){
+let now=new Date();
+let month=now.toISOString().slice(0,7);
+let year=String(now.getFullYear());
+let mtd=business.filter(b=>b.date&&b.date.startsWith(month)&&b.status!=='Rejected').reduce((s,b)=>s+b.amount,0);
+let fyStartYear=now.getFullYear()-(now.getMonth()<3?1:0);
+let fyStart=fyStartYear+'-04-01';
+let today=now.toISOString().slice(0,10);
+let ytd=business.filter(b=>b.date&&b.date>=fyStart&&b.date<=today&&b.status!=='Rejected').reduce((s,b)=>s+b.amount,0);
+let target=targets.filter(t=>t.month===month).reduce((s,t)=>s+t.amount,0);
+document.getElementById('mtd').textContent=money(mtd);
+document.getElementById('ytd').textContent=money(ytd);
+document.getElementById('monthlyTarget').textContent=money(target);
+document.getElementById('achievement').textContent=(target?mtd/target*100:0).toFixed(1)+'%';
+document.getElementById('rmCount').textContent=employees.filter(e=>e.role==='RM').length;
+document.getElementById('ispCount').textContent=employees.filter(e=>e.role==='ISP').length;
+document.getElementById('posCount').textContent=employees.filter(e=>e.role==='POS').length;
+
+let products=['Life Insurance','Health Insurance','General Insurance','Mutual Fund','SIF','PMS','AIF','Other'];
+
+function categoryTotal(category,startDate,endDate){
+return business.filter(b=>{
+if(!b.date || b.date<startDate || b.date>endDate || b.status==='Rejected') return false;
+if(category==='Insurance') return ['Life Insurance','Health Insurance','General Insurance'].includes(b.product);
+return b.product===category;
+}).reduce((s,b)=>s+Number(b.amount||0),0);
+}
+
+let monthStart=month+'-01';
+
+document.getElementById('mtdInsurance').textContent=money(categoryTotal('Insurance',monthStart,today));
+document.getElementById('mtdMF').textContent=money(categoryTotal('Mutual Fund',monthStart,today));
+document.getElementById('mtdSIF').textContent=money(categoryTotal('SIF',monthStart,today));
+document.getElementById('mtdPMS').textContent=money(categoryTotal('PMS',monthStart,today));
+document.getElementById('mtdAIF').textContent=money(categoryTotal('AIF',monthStart,today));
+document.getElementById('mtdOther').textContent=money(categoryTotal('Other',monthStart,today));
+
+document.getElementById('ytdInsurance').textContent=money(categoryTotal('Insurance',fyStart,today));
+document.getElementById('ytdMF').textContent=money(categoryTotal('Mutual Fund',fyStart,today));
+document.getElementById('ytdSIF').textContent=money(categoryTotal('SIF',fyStart,today));
+document.getElementById('ytdPMS').textContent=money(categoryTotal('PMS',fyStart,today));
+document.getElementById('ytdAIF').textContent=money(categoryTotal('AIF',fyStart,today));
+document.getElementById('ytdOther').textContent=money(categoryTotal('Other',fyStart,today));
+
+document.getElementById('productSummary').innerHTML=products.map(p=>{
+let amount=business.filter(b=>b.product===p&&b.date&&b.date.startsWith(month)&&b.status!=='Rejected').reduce((s,b)=>s+Number(b.amount||0),0);
+return `<tr><td>${p}</td><td>${money(amount)}</td></tr>`;
+}).join('');
+
+document.getElementById('recentEntries').innerHTML=[...business].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(b=>`
+<tr><td>${b.date}</td><td>${employeeName(b.employee)}</td><td>${employeeRole(b.employee)}</td><td>${b.product}</td><td>${money(b.amount)}</td></tr>`).join('');
+}
+function renderTargets(){
+document.getElementById('targetList').innerHTML=targets.map(t=>{
+let achieved=business.filter(b=>b.employee===t.employee&&b.date&&b.date.startsWith(t.month)&&b.status!=='Rejected').reduce((s,b)=>s+b.amount,0);
+return `<tr><td>${t.month}</td><td>${employeeName(t.employee)}</td><td>${employeeRole(t.employee)}</td><td>${money(t.amount)}</td><td>${money(achieved)}</td><td>${t.amount?(achieved/t.amount*100).toFixed(1):0}%</td></tr>`;
+}).join('');
+}
+function getFiltered(){
+let from=document.getElementById('fromDate').value;
+let to=document.getElementById('toDate').value;
+let emp=document.getElementById('reportEmployee').value;
+let role=document.getElementById('reportRole').value;
+let product=document.getElementById('reportProduct').value;
+return business.filter(b=>{
+let e=employees.find(x=>String(x.id)===String(b.employee));
+let isDirect=!b.employee||b.employee==='000'||b.employee==='0'||b.employee==='DIRECT';
+return (!from||b.date>=from)&&(!to||b.date<=to)&&(!emp||(emp==='000'?isDirect:String(b.employee)===emp))&&(!role||(role==='Direct'?isDirect:(e&&e.role===role)))&&(!product||b.product===product);
+}).sort((a,b)=>b.date.localeCompare(a.date));
+}
+function editBusiness(index){
+  let b=business[index];
+  if(!b) return;
+
+  let date=prompt('Business Date (YYYY-MM-DD)',b.date);
+  if(date===null) return;
+
+  let product=prompt('Product',b.product);
+  if(product===null) return;
+
+  let client=prompt('Client Name',b.client||'');
+  if(client===null) return;
+
+  let status=prompt('Status: Login / Issued / Pending / Rejected',b.status);
+  if(status===null) return;
+
+  let amount=prompt('Amount',b.amount);
+  if(amount===null) return;
+
+  if(!date || !product || isNaN(Number(amount)) || Number(amount)<0){
+    alert('Please enter valid details.');
+    return;
+  }
+
+  b.date=date;
+  b.product=product;
+  b.client=client;
+  b.status=status;
+  b.amount=Number(amount);
+
+  saveData('momentum_business',business);
+  refresh();
+  alert('Business entry updated successfully.');
+}
+function downloadCSV(){
+let rows=getFiltered();
+let data=[['Date','Employee','Role','Product','Client','Status','Amount'],
+...rows.map(b=>[b.date,employeeName(b.employee),employeeRole(b.employee),b.product,b.client,b.status,b.amount])];
+let csv=data.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+let blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+let url=URL.createObjectURL(blob);
+let a=document.createElement('a');a.href=url;a.download='Momentum_Business_Report.csv';a.click();
+URL.revokeObjectURL(url);
+}
+  
+function downloadPDF(){
+
+  let rows = getFiltered();
+
+  // Include only valid entries having business figures
+  rows = rows.filter(b =>
+    b.status !== 'Rejected' &&
+    Number(b.amount || 0) > 0 &&
+    String(b.product || '').trim() !== ''
+  );
+
+  let total = rows.reduce((s,b) =>
+    s + Number(b.amount || 0), 0
+  );
+
+  // Product-wise totals
+  let productTotals = {};
+
+  rows.forEach(b => {
+    let product = String(b.product).trim();
+    productTotals[product] =
+      (productTotals[product] || 0) + Number(b.amount || 0);
+  });
+
+  // Show only products having figures
+  let productSummary = Object.entries(productTotals)
+    .filter(([product, amount]) => amount > 0)
+    .map(([product, amount]) => `
+      <tr>
+        <td>${product}</td>
+        <td class="amount">₹${amount.toLocaleString('en-IN')}</td>
+      </tr>
+    `).join('');
+
+  let detailRows = rows.map(b => `
+    <tr>
+      <td>${b.date || ''}</td>
+      <td>${b.employee ? employeeName(b.employee) : 'Direct Business'}</td>
+      <td>${b.employee ? employeeRole(b.employee) : 'Direct'}</td>
+      <td>${b.product || ''}</td>
+      <td>${b.client || ''}</td>
+      <td>${b.status || ''}</td>
+      <td class="amount">₹${Number(b.amount || 0).toLocaleString('en-IN')}</td>
+    </tr>
+  `).join('');
+
+  let html = `
+  <html>
+  <head>
+    <title>Momentum Business Report</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        color: #222;
+      }
+      h2, h3 {
+        text-align: center;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 15px 0 25px;
+      }
+      th, td {
+        border: 1px solid #777;
+        padding: 8px;
+        text-align: left;
+      }
+      th {
+        background: #e8eef7;
+      }
+      .amount {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .total {
+        font-size: 18px;
+        font-weight: bold;
+        text-align: right;
+        margin: 20px 0;
+      }
+      @media print {
+        body { padding: 5px; }
+      }
+    </style>
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
+  </head>
+  <body>
+
+    <h2>Momentum Financial Services IMF LLP</h2>
+    <h3>Business Report</h3>
+
+    <h3>Product-wise Business Summary</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Product Category</th>
+          <th class="amount">Business Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${productSummary || '<tr><td colspan="2">No business figures available</td></tr>'}
+      </tbody>
+    </table>
+
+    <p class="total">
+      GRAND TOTAL: ₹${total.toLocaleString('en-IN')}
+    </p>
+
+    <h3>Business Entry Details</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Employee / Direct</th>
+          <th>Role</th>
+          <th>Product</th>
+          <th>Client / Policy</th>
+          <th>Status</th>
+          <th>Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${detailRows || '<tr><td colspan="7">No business figures available</td></tr>'}
+      </tbody>
+    </table>
+
+  </body>
+  </html>`;
+
+ let w = window.open('', '_blank');
+
+if (!w) {
+  alert('Please allow pop-ups for this website.');
+  return;
+}
+
+w.document.open();
+w.document.write(html);
+w.document.close();
+
+setTimeout(function() {
+  w.focus();
+  w.print();
+}, 1000);
+}
+
+  function renderDailyEntries(){
+  const list=document.getElementById('dailyEntryList');
+  if(!list) return;
+
+  const rows=business.slice().reverse();
+
+  list.innerHTML=rows.map(b=>`
+    <tr>
+      <td>${b.date||''}</td>
+      <td>${b.bizType||'Employee'}</td>
+      <td>${b.employee ? employeeName(b.employee) : 'Direct Business'}</td>
+      <td>${b.product||''}</td>
+      <td>${b.client||''}</td>
+      <td>${b.status||''}</td>
+      <td>${money(b.amount)}</td>
+      <td>
+        <button type="button" onclick='editBusiness(${JSON.stringify(b.id)})'>Edit</button>
+        <button type="button" class="danger" onclick='deleteBusiness(${JSON.stringify(b.id)})'>Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function editBusiness(id){
+  const b=business.find(x=>String(x.id)===String(id));
+  if(!b) return alert('Entry not found');
+
+  let date=prompt('Business Date (YYYY-MM-DD)',b.date||'');
+  if(date===null) return;
+
+  let type=prompt('Business Type: Employee or Direct',b.bizType||'Employee');
+  if(type===null) return;
+  type=type.trim().toLowerCase();
+  if(type!=='employee' && type!=='direct'){
+    alert('Please enter Employee or Direct');
+    return;
+  }
+
+  let emp='';
+  if(type==='employee'){
+    let current=employees.find(x=>x.id===b.employee);
+    let who=prompt('Employee Name or Code',current?(current.name+' / '+current.code):'');
+    if(who===null) return;
+    let found=employees.find(x=>
+      x.name.toLowerCase()===who.trim().toLowerCase() ||
+      x.code.toLowerCase()===who.trim().toLowerCase() ||
+      (x.name+' / '+x.code).toLowerCase()===who.trim().toLowerCase()
+    );
+    if(!found){
+      alert('Employee not found. Please enter the exact Employee Name or Code.');
+      return;
+    }
+    emp=found.id;
+  }
+
+  let product=prompt('Product Category',b.product||'');
+  if(product===null) return;
+
+  let mfType=b.mfType||'';
+  if(product.trim()==='Mutual Fund'){
+    mfType=prompt('Mutual Fund Type',mfType);
+    if(mfType===null) return;
+  }else{
+    mfType='';
+  }
+
+  let client=prompt('Client Name / Policy Reference',b.client||'');
+  if(client===null) return;
+
+  let amount=prompt('Business Amount (₹)',b.amount);
+  if(amount===null) return;
+  if(!date || !product.trim() || isNaN(Number(amount)) || Number(amount)<0){
+    alert('Please enter valid details.');
+    return;
+  }
+
+  let status=prompt('Status: Login / Issued / Pending / Rejected',b.status||'Login');
+  if(status===null) return;
+
+  b.date=date;
+  b.bizType=type==='direct'?'Direct':'Employee';
+  b.employee=emp;
+  b.product=product.trim();
+  b.mfType=mfType;
+  b.client=client.trim();
+  b.amount=Number(amount);
+  b.status=status.trim();
+
+  saveData('momentum_business',business);
+  refresh();
+  alert('Business entry updated successfully.');
+}
+
+function deleteBusiness(id){
+  if(!confirm('Are you sure you want to delete this business entry?')) return;
+  business=business.filter(b=>String(b.id)!==String(id));
+  deleteCloudRecord('momentum_business',id);
+  saveData('momentum_business',business);
+  refresh();
+  alert('Business entry deleted.');
+}
+  
+
+function renderCommission(){
+  let records=getData('momentum_commissions');
+  let total=records.reduce((s,r)=>s+Number(r.commission||0),0);
+
+  document.getElementById('commissionTotal').textContent='Total Commission: '+money(total);
+
+  document.getElementById('commissionList').innerHTML=records.map(r=>`
+    <tr>
+      <td>${r.name}</td>
+      <td>${r.role}</td>
+      <td>${r.product}</td>
+      <td>${money(r.business)}</td>
+      <td>${money(r.commission)}</td>
+      <td>${r.status}</td>
+      <td>
+        <button onclick="editCommission('${r.id}')">Edit</button>
+        <button class="secondary" onclick="deleteCommission('${r.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function editCommission(id){
+  let records=getData('momentum_commissions');
+  let r=records.find(x=>String(x.id)===String(id));
+  if(!r) return;
+
+  let name=prompt('Name / Employee:',r.name);
+  if(name===null) return;
+
+  let role=prompt('Role (ISP / POS / SM / Direct):',r.role);
+  if(role===null) return;
+
+  let product=prompt('Product Category:',r.product);
+  if(product===null) return;
+
+  let business=prompt('Business Amount:',r.business);
+  if(business===null) return;
+
+  let percent=prompt('Commission Percentage:',r.percent);
+  if(percent===null) return;
+
+  let commission=prompt('Commission Amount:',r.commission);
+  if(commission===null) return;
+
+  let status=prompt('Payment Status (Payable / Paid / Pending):',r.status);
+  if(status===null) return;
+
+  let paymentDate=prompt('Payment Date:',r.paymentDate||'');
+  if(paymentDate===null) return;
+
+  business=Number(business);
+  percent=Number(percent);
+  commission=Number(commission);
+
+  if(!name.trim() || business<0 || commission<0 || percent<0){
+    alert('Please enter valid details.');
+    return;
+  }
+
+  r.name=name.trim();
+  r.role=role;
+  r.product=product;
+  r.business=business;
+  r.percent=percent;
+  r.commission=commission;
+  r.status=status;
+  r.paymentDate=paymentDate;
+
+  if(role==='Direct') r.employee='';
+
+  saveData('momentum_commissions',records);
+  renderCommission();
+  alert('Commission record updated successfully.');
+}
+
+function deleteCommission(id){
+  if(!confirm('Are you sure you want to delete this commission record?')) return;
+
+  let records=getData('momentum_commissions');
+  records=records.filter(r=>String(r.id)!==String(id));
+
+  deleteCloudRecord('momentum_commissions',id);
+  saveData('momentum_commissions',records);
+  renderCommission();
+  alert('Commission record deleted successfully.');
+}
+
+function saveCommission(){
+  let employeeId=document.getElementById('commEmployee').value;
+  let role=document.getElementById('commRole').value;
+  let product=document.getElementById('commProduct').value;
+  let businessAmount=Number(document.getElementById('commBusiness').value);
+  let percent=Number(document.getElementById('commPercent').value);
+  let manual=Number(document.getElementById('commManual').value);
+  let status=document.getElementById('commStatus').value;
+  let paymentDate=document.getElementById('commPaymentDate').value;
+
+ if((role!=='Direct' && !employeeId) || businessAmount<=0){
+    alert('Please select employee and enter business amount.');
+    return;
+  }
+
+  let emp=employees.find(e=>String(e.id)===String(employeeId));
+  let commission=manual>0?manual:businessAmount*percent/100;
+
+  if(commission<=0){
+    alert('Please enter commission percentage or manual commission amount.');
+    return;
+  }
+
+  let records=getData('momentum_commissions');
+  records.push({
+    id:Date.now().toString(),
+    name:emp?emp.name:'Direct Business',
+   employee:role==='Direct'?'':employeeId,
+    role:role,
+    product:product,
+    business:businessAmount,
+    percent:percent,
+    commission:commission,
+    status:status,
+    paymentDate:paymentDate
+  });
+
+  saveData('momentum_commissions',records);
+  document.getElementById('commBusiness').value='';
+  document.getElementById('commPercent').value='';
+  document.getElementById('commManual').value='';
+  document.getElementById('commPaymentDate').value='';
+  renderCommission();
+  alert('Commission saved successfully.');
+}
+
+function refresh(){
+  refreshDropdowns();
+  renderEmployees();
+  renderDailyEntries();
+  renderDashboard();
+  renderTargets();
+  renderReport();
+  renderCommission();
+}
+  
+// RESTORE BACKUP BUTTON
+(function(){
+  const box=document.createElement('div');
+  box.id='restoreBackupBox'; box.style='padding:15px;margin:10px;background:#fff;border:2px solid #2563eb;border-radius:8px;';
+
+  box.innerHTML=`
+    <b>Restore MIS Backup</b>
+    <p>Select your Momentum_MIS_Backup.json file</p>
+    <input type="file" id="restoreBackupFile" accept=".json,application/json">
+  `;
+
+  document.getElementById('appMain').insertBefore(box,document.getElementById('appMain').firstChild);
+
+  document.getElementById('restoreBackupFile').addEventListener('change',async function(){
+    const file=this.files[0];
+    if(!file) return;
+
+    try{
+      const data=JSON.parse(await file.text());
+
+      if(!Array.isArray(data.employees) ||
+         !Array.isArray(data.business) ||
+         !Array.isArray(data.targets)){
+        alert('Invalid backup file.');
+        return;
+      }
+
+      if(!confirm('Restore this backup? Matching IDs will be updated in Cloud. Existing Cloud records not present in this backup will NOT be deleted.')) return;
+
+      employees=data.employees;
+      business=data.business;
+      targets=data.targets;
+
+      saveData('momentum_employees',employees);
+      saveData('momentum_business',business);
+      saveData('momentum_targets',targets);
+
+      refresh();
+      alert('Backup restored successfully!');
+    }catch(e){
+      alert('Backup file could not be read.');
+    }
+  });
+})();
+
+document.getElementById('bizDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('targetMonth').value=new Date().toISOString().slice(0,7);
+initMISAuth();
+
+</script>
+</body>
+</html>
   let businessAmount=Number(document.getElementById('commBusiness').value);
   let percent=Number(document.getElementById('commPercent').value);
   let manual=Number(document.getElementById('commManual').value);
