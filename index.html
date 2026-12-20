@@ -1000,7 +1000,14 @@ setTimeout(function() {
   const list=document.getElementById('dailyEntryList');
   if(!list) return;
 
-  const rows=business.slice().reverse();
+  // Show newest business date first; keep original order for entries on the same date.
+  const rows=business.map((entry,index)=>({entry,index})).sort((a,b)=>{
+    const da=String(a.entry.date||'');
+    const db=String(b.entry.date||'');
+    // MIS dates are stored as YYYY-MM-DD, so descending text order is chronological.
+    if(da!==db) return db.localeCompare(da);
+    return a.index-b.index;
+  }).map(item=>item.entry);
 
   list.innerHTML=rows.map(b=>`
     <tr>
