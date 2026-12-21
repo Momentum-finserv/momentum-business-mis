@@ -896,6 +896,25 @@ function downloadPDF(){
     s + Number(b.amount || 0), 0
   );
 
+  // Show the selected report period in the PDF. If dates were not selected,
+  // use the earliest and latest dates in the filtered report data.
+  const fromInput = document.getElementById('fromDate')?.value || '';
+  const toInput = document.getElementById('toDate')?.value || '';
+  const validDates = rows.map(b => String(b.date || '').slice(0,10))
+    .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  const minDate = validDates[0] || '';
+  const maxDate = validDates[validDates.length - 1] || '';
+  const formatReportDate = value => {
+    if (!value) return 'Not selected';
+    const parts = value.split('-');
+    return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : value;
+  };
+  const reportPeriodStart = fromInput || minDate;
+  const reportPeriodEnd = toInput || maxDate;
+  const reportPeriod = reportPeriodStart || reportPeriodEnd
+    ? `${formatReportDate(reportPeriodStart)} to ${formatReportDate(reportPeriodEnd)}`
+    : 'All dates (no business entries)';
+
   // Product-wise totals
   let productTotals = {};
 
@@ -965,6 +984,11 @@ function downloadPDF(){
         text-align: right;
         margin: 20px 0;
       }
+      .report-period {
+        text-align: center;
+        font-size: 14px;
+        margin: 8px 0 18px;
+      }
       @media print {
         body { padding: 5px; }
       }
@@ -975,6 +999,7 @@ function downloadPDF(){
 
     <h2>Momentum Financial Services IMF LLP</h2>
     <h3>Business Report</h3>
+    <p class="report-period"><strong>Reporting Period:</strong> ${reportPeriod}</p>
 
     <h3>Product-wise Business Summary</h3>
 
