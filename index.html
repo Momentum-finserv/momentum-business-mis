@@ -284,7 +284,7 @@ tbody tr:hover{background:#f8fbff}
 <div class="grid">
 <div><label>From Date</label><input type="date" id="fromDate"></div>
 <div><label>To Date</label><input type="date" id="toDate"></div>
-<div><label>Client Name</label><input type="text" id="reportClient" placeholder="Search client name"></div>
+<div><label>Client Name</label><input type="text" id="reportClient" list="reportClientOptions" placeholder="Type first letters or select client"><datalist id="reportClientOptions"></datalist></div>
 <div><label>Business Source</label>
 <select id="reportSource">
 <option value="">All Business</option>
@@ -580,7 +580,23 @@ return e?e.role:'-';
 }
 
 
+function refreshClientSuggestions(){
+  const input=document.getElementById('reportClient');
+  const list=document.getElementById('reportClientOptions');
+  if(!input||!list) return;
+  const names=[...new Set(business
+    .map(b=>String(b.client||'').trim())
+    .filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+  list.replaceChildren(...names.map(name=>{
+    const option=document.createElement('option');
+    option.value=name;
+    return option;
+  }));
+}
+
 function refreshDropdowns(){
+refreshClientSuggestions();
 let opts=employees.map(e=>`<option value="${e.id}">${e.code} - ${e.name} (${e.role})</option>`).join('');
 ['bizEmployee','targetEmployee','commEmployee'].forEach(id=>{
 let old=document.getElementById(id).value;
