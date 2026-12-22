@@ -226,7 +226,7 @@ tbody tr:hover{background:#f8fbff}
 <div><label>Client Name</label><input id="bizClient" placeholder="Client Name" required></div>
 <div id="policyNumberWrap"><label>Policy Number</label><input id="bizPolicyNo" placeholder="Enter Policy Number"></div>
 <div id="folioNumberWrap" style="display:none"><label>Folio Number</label><input id="bizFolioNo" placeholder="Enter Mutual Fund Folio Number"></div>
-<div id="schemeNameWrap" style="display:none"><label>Scheme Name</label><input id="bizSchemeName" placeholder="Mutual Fund Scheme Name"></div>
+<div id="schemeNameWrap"><label>Scheme / Product Name</label><input id="bizSchemeName" placeholder="Enter Scheme / Product Name"></div>
 <div><label>Business Amount (₹)</label><input type="number" id="bizAmount" min="0" step="0.01" required placeholder="Enter Amount"></div>
 <div><label>Business Status</label><select id="bizStatus"><option>Login</option><option>Issued</option><option>Pending</option><option>Rejected</option></select></div>
 </div>
@@ -690,7 +690,7 @@ document.getElementById('businessForm').addEventListener('submit',e=>{
         client:document.getElementById('bizClient').value.trim(),
         policyNo:document.getElementById('bizProduct').value==='Mutual Fund'?'':document.getElementById('bizPolicyNo').value.trim(),
         folioNo:document.getElementById('bizProduct').value==='Mutual Fund'?document.getElementById('bizFolioNo').value.trim():'',
-        schemeName:document.getElementById('bizProduct').value==='Mutual Fund'?document.getElementById('bizSchemeName').value.trim():'',
+        schemeName:document.getElementById('bizSchemeName').value.trim(),
         amount:Number(document.getElementById('bizAmount').value),
         status:document.getElementById('bizStatus').value
     });
@@ -710,10 +710,10 @@ document.getElementById('businessForm').addEventListener('submit',e=>{
   document.getElementById('bizPolicyNo').required=!isMF;
   document.getElementById('folioNumberWrap').style.display=isMF?'block':'none';
   document.getElementById('bizFolioNo').required=isMF;
-  document.getElementById('schemeNameWrap').style.display=isMF?'block':'none';
-  document.getElementById('bizSchemeName').required=isMF;
+  document.getElementById('schemeNameWrap').style.display='block';
+  document.getElementById('bizSchemeName').required=false;
   if(isMF){document.getElementById('bizPolicyNo').value='';}
-  else {document.getElementById('bizFolioNo').value='';document.getElementById('bizSchemeName').value='';document.getElementById('mfType').value='';}
+  else {document.getElementById('bizFolioNo').value='';document.getElementById('mfType').value='';}
 }
 document.getElementById('bizProduct').addEventListener('change',updateReferenceFields);
 updateReferenceFields();
@@ -1141,7 +1141,7 @@ function editBusiness(id){
   if(policyNo===null) return;
   let folioNo=product.trim()==='Mutual Fund'?prompt('Folio Number',b.folioNo||''):'';
   if(folioNo===null) return;
-  let schemeName=product.trim()==='Mutual Fund'?prompt('Scheme Name',b.schemeName||''):'';
+  let schemeName=prompt('Scheme / Product Name',b.schemeName||'');
   if(schemeName===null) return;
 
   let amount=prompt('Business Amount (₹)',b.amount);
