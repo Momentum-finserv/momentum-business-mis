@@ -284,6 +284,7 @@ tbody tr:hover{background:#f8fbff}
 <div class="grid">
 <div><label>From Date</label><input type="date" id="fromDate"></div>
 <div><label>To Date</label><input type="date" id="toDate"></div>
+<div><label>Client Name</label><input type="text" id="reportClient" placeholder="Search client name"></div>
 <div><label>Business Source</label>
 <select id="reportSource">
 <option value="">All Business</option>
@@ -832,6 +833,7 @@ function getFiltered(){
   let emp=document.getElementById('reportEmployee').value;
   let role=document.getElementById('reportRole').value;
   let product=document.getElementById('reportProduct').value;
+  let clientSearch=(document.getElementById('reportClient')?.value||'').trim().toLocaleLowerCase();
   return business.filter(b=>{
     const direct=isDirectBusiness(b);
     const e=employees.find(x=>String(x.id)===String(b.employee));
@@ -841,7 +843,8 @@ function getFiltered(){
       &&(!source||(source==='Direct'?direct:!direct))
       &&(!emp||(!direct&&String(b.employee)===String(emp)))
       &&(!role||businessRole===role)
-      &&(!product||b.product===product);
+      &&(!product||b.product===product)
+      &&(!clientSearch||String(b.client||'').toLocaleLowerCase().includes(clientSearch));
   }).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
 }
 function editBusiness(index){
