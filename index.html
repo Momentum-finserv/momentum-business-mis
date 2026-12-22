@@ -470,21 +470,11 @@ async function loadCloudData(){
   for(const [key,table] of specs){
     const {data,error}=await supabaseClient.from(table).select('*');
     if(error) throw error;
-    const cloudRows=(data||[]).map(row=>rowToApp(table,row));
-    // Keep browser-only records not yet present in Supabase, but never replace a cloud record.
-    const localRows=currentUser && currentUser.id===ADMIN_UID ? getData(key) : [];
-    const byId=new Map(cloudRows.map(item=>[String(item.id),item]));
-    for(const item of localRows){ if(!byId.has(String(item.id))) byId.set(String(item.id),item); }
-    loaded[key]=Array.from(byId.values());
+    // Supabase is the single source of truth across computers and browsers.
+    // Never merge browser-local rows into the live dataset: stale local copies
+    // can otherwise reintroduce old/duplicate entries on one computer only.
+    loaded[key]=(data||[]).map(row=>rowToApp(table,row));
     localStorage.setItem(key,JSON.stringify(loaded[key]));
-    if(currentUser && currentUser.id===ADMIN_UID && loaded[key].length!==cloudRows.length){
-      // Upload only the merged records; no existing cloud rows are deleted here.
-      const mergedRows=loaded[key].filter(item=>!cloudRows.some(row=>String(row.id)===String(item.id)));
-      if(mergedRows.length){
-        const {error:mergeError}=await supabaseClient.from(table).upsert(mergedRows.map(item=>appToRow(key,item)),{onConflict:'id'});
-        if(mergeError) throw mergeError;
-      }
-    }
   }
   employees=loaded.momentum_employees; business=loaded.momentum_business; targets=loaded.momentum_targets;
 }
