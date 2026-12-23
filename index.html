@@ -145,9 +145,9 @@ tbody tr:hover{background:#f8fbff}
 </div>
 <div class="dashboard-lower">
   <div class="panel">
-    <div class="panel-heading"><h2>Product-wise MTD Business</h2><span class="small">Current month</span></div>
+    <div class="panel-heading"><h2>Product-wise Business Summary</h2><span class="small">MTD = Current Month | YTD = Current Financial Year</span></div>
     <div class="tablewrap"><table>
-      <thead><tr><th>Product</th><th>MTD Business</th></tr></thead>
+      <thead><tr><th>Product</th><th>MTD Business</th><th>YTD Business</th></tr></thead>
       <tbody id="productSummary"></tbody>
     </table></div>
   </div>
@@ -817,8 +817,9 @@ document.getElementById('ytdAIF').textContent=money(categoryTotal('AIF',fyStart,
 document.getElementById('ytdOther').textContent=money(categoryTotal('Other',fyStart,today));
 
 document.getElementById('productSummary').innerHTML=products.map(p=>{
-let amount=business.filter(b=>b.product===p&&b.date&&b.date.startsWith(month)&&b.status!=='Rejected').reduce((s,b)=>s+Number(b.amount||0),0);
-return `<tr><td>${p}</td><td>${money(amount)}</td></tr>`;
+let mtdAmount=business.filter(b=>b.product===p&&b.date&&b.date>=monthStart&&b.date<=today&&b.status!=='Rejected').reduce((s,b)=>s+Number(b.amount||0),0);
+let ytdAmount=business.filter(b=>b.product===p&&b.date&&b.date>=fyStart&&b.date<=today&&b.status!=='Rejected').reduce((s,b)=>s+Number(b.amount||0),0);
+return `<tr><td><button type="button" class="secondary" style="padding:6px 10px" onclick="showDashboardDetail('MTD','${p}')">${p}</button></td><td>${money(mtdAmount)}</td><td><button type="button" class="secondary" style="padding:6px 10px" onclick="showDashboardDetail('YTD','${p}')">${money(ytdAmount)}</button></td></tr>`;
 }).join('');
 
 document.getElementById('recentEntries').innerHTML=[...business].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(b=>`
